@@ -17,4 +17,9 @@ export const GRAPH = buildGraph(WORLDS);
 
 // Liste à plat, dans l'ordre du jeu. Chaque niveau garde le nom de son monde, l'identifiant de son nœud
 // (node), son genre (kind : tronc, branche ou jonction) et le nom du nœud (lot), pour l'affichage.
+/**
+ * @typedef {{ world: string, node: string, kind: string, lot: string, name: string, stage?: string, bonus?: boolean,
+ *   mechanics: string[], map: string[], teach?: string[], hint?: string, solution?: string }} Level
+ * @type {Level[]}
+ */
 export const LEVELS = WORLDS.flatMap(w => w.nodes.flatMap(n => n.levels.map(l => ({ world: w.world, node: n.id, kind: n.kind, lot: n.name, ...l }))));

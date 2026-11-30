@@ -89,6 +89,25 @@
           ],
           "hint": "D'abord : te téléporter avec le bouton d'action. Ensuite : pousser le rond vers le bas.",
           "solution": "*ULDRRDLDRRR"
+        },
+        {
+          "name": "Atterrissage",
+          "stage": "Twist",
+          "mechanics": ["deflecteur", "miroir", "rond", "trou"],
+          "map": [
+            "#############",
+            "#..#..##...##",
+            "#P....M#....#",
+            "#..R.###.\\.O#",
+            "#....######E#",
+            "#############"
+          ],
+          "teach": [
+            "Un rond téléporté atterrit sans rouler : sa distance au miroir décide où il se pose.",
+            "De l'autre côté, il doit se poser juste au-dessus du déflecteur : seul le virage mène au trou devant la sortie."
+          ],
+          "hint": "Fais monter le rond dans la rangée du miroir : le mur au-dessus l'arrête à la bonne distance.",
+          "solution": "DDRRULU*ULDRDRD"
         }
       ]
     },
@@ -99,6 +118,24 @@
       "requires": ["collant", "miroir"],
       "mechanics": ["collant", "miroir"],
       "levels": [
+        {
+          "name": "Miroir porté",
+          "stage": "Approfondissement",
+          "mechanics": ["collant", "miroir", "trou"],
+          "map": [
+            "##############",
+            "#..C.O...#####",
+            "#P..M.O#..O.E#",
+            "##############"
+          ],
+          "teach": [
+            "Poussé seul, le miroir tomberait dans le trou. Collé au carré, il passe au-dessus : un groupe ne tombe que s'il est entièrement au-dessus du vide.",
+            "Un bloc suspendu au-dessus d'un trou ne se pousse plus : pousse le groupe par le bloc qui est sur le sol.",
+            "Le miroir fonctionne même au-dessus du trou."
+          ],
+          "hint": "Colle d'abord le carré au miroir, puis pousse le miroir : le carré passe au-dessus du trou du haut, le miroir s'arrête au-dessus de celui du bas.",
+          "solution": "URRDRRLLLL*R"
+        },
         {
           "name": "Séparer",
           "stage": "Twist",
@@ -209,62 +246,6 @@
       ]
     },
     {
-      "id": "inamovible",
-      "kind": "branche",
-      "name": "Le bloc inamovible",
-      "requires": ["miroir"],
-      "mechanics": ["inamovible"],
-      "levels": []
-    },
-    {
-      "id": "inamovible-porte",
-      "kind": "jonction",
-      "name": "Inamovible × porte",
-      "requires": ["inamovible", "porte"],
-      "mechanics": ["inamovible", "porte"],
-      "levels": [
-        {
-          "name": "Inamovible",
-          "stage": "Approfondissement",
-          "mechanics": ["inamovible", "miroir", "porte"],
-          "map": [
-            "##############",
-            "#.....########",
-            "#P.I.M.#.+.DE#",
-            "##############"
-          ],
-          "teach": [
-            "Le bloc inamovible (rivets) ne se pousse dans aucune direction : seule la téléportation peut le déplacer.",
-            "Il faut régler le miroir pour qu'il atterrisse pile sur l'interrupteur."
-          ],
-          "hint": "Passe par le haut pour pousser le miroir d'une case, puis reviens derrière le bloc.",
-          "solution": "URRRDRULLLD*RR"
-        },
-        {
-          "name": "Double reflet",
-          "mechanics": ["inamovible", "miroir", "porte", "trou"],
-          "map": [
-            "##########",
-            "######.DE#",
-            "######+.##",
-            "#####...##",
-            "####.#OM.#",
-            "####O#...#",
-            "#PI.MO..##",
-            "###.....##",
-            "##########"
-          ],
-          "teach": [
-            "Finale du monde 4 : deux miroirs, plusieurs téléportations, et le bloc inamovible à faire voyager.",
-            "Le bloc inamovible ne se pousse pas : il traverse le premier miroir avec toi, puis le second l'envoie boucher le trou de la colonne.",
-            "Le second miroir, lui, se pousse : une fois le trou bouché, il monte jusqu'à l'interrupteur, et sert une dernière fois de passage vers la porte."
-          ],
-          "hint": "Traverse le premier miroir avec le bloc inamovible, place le second miroir sous lui pour l'envoyer dans le trou, puis pousse ce miroir jusqu'à l'interrupteur.",
-          "solution": "*U*DRDLDDL*D*UUU*RR"
-        }
-      ]
-    },
-    {
       "id": "vitre",
       "kind": "branche",
       "name": "Murs transparents",
@@ -308,12 +289,81 @@
       ]
     },
     {
-      "id": "vitre-inamovible",
-      "kind": "jonction",
-      "name": "Vitre × inamovible",
-      "requires": ["inamovible-porte", "vitre"],
-      "mechanics": ["vitre", "inamovible"],
+      "id": "inamovible",
+      "kind": "branche",
+      "name": "Le bloc inamovible",
+      "requires": ["vitre"],
+      "mechanics": ["inamovible"],
       "levels": [
+        {
+          "name": "Inébranlable",
+          "stage": "Découverte",
+          "mechanics": ["inamovible", "miroir", "trou", "vitre"],
+          "map": [
+            "#######",
+            "#..P.##",
+            "#..IOE#",
+            "###T#.#",
+            "###M#.#",
+            "###.#.#",
+            "###O..#",
+            "###.###",
+            "#######"
+          ],
+          "teach": [
+            "Le bloc inamovible (rivets) ne se pousse dans aucune direction : un carré à sa place irait tout droit dans le trou.",
+            "Seule la téléportation peut le déplacer. Le faisceau traverse la vitre et l'emporte de l'autre côté du miroir."
+          ],
+          "hint": "Le miroir est sous toi, derrière la vitre.",
+          "solution": "*URRUUUU"
+        },
+        {
+          "name": "Deux passagers",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "inamovible", "miroir", "trou"],
+          "map": [
+            "###############",
+            "##########E####",
+            "#....I..M#OO..#",
+            "#...O...#######",
+            "#PO.S...#######",
+            "#.......#######",
+            "###############"
+          ],
+          "teach": [
+            "Le faisceau emporte tout ce qui est entre toi et le miroir : l'inamovible et le carré partent ensemble.",
+            "De l'autre côté, le carré se pousse encore, l'inamovible jamais : c'est lui qui doit tomber pile dans un trou.",
+            "Il faut d'abord amener le carré dans la rangée du miroir, sans le perdre dans un trou."
+          ],
+          "hint": "Place le carré juste à gauche de l'inamovible avant de te téléporter.",
+          "solution": "DRRRRULDLUULUR*LLLU"
+        }
+      ]
+    },
+    {
+      "id": "inamovible-porte",
+      "kind": "jonction",
+      "name": "Inamovible × porte",
+      "requires": ["inamovible", "porte"],
+      "mechanics": ["inamovible", "porte"],
+      "levels": [
+        {
+          "name": "Inamovible",
+          "stage": "Approfondissement",
+          "mechanics": ["inamovible", "miroir", "porte"],
+          "map": [
+            "##############",
+            "#.....########",
+            "#P.I.M.#.+.DE#",
+            "##############"
+          ],
+          "teach": [
+            "Le bloc inamovible (rivets) ne se pousse dans aucune direction : seule la téléportation peut le déplacer.",
+            "Il faut régler le miroir pour qu'il atterrisse pile sur l'interrupteur."
+          ],
+          "hint": "Passe par le haut pour pousser le miroir d'une case, puis reviens derrière le bloc.",
+          "solution": "URRRDRULLLD*RR"
+        },
         {
           "name": "Prisonnier",
           "stage": "Approfondissement",
@@ -332,6 +382,28 @@
           ],
           "hint": "Comble le trou de gauche avec un carré, monte l'autre juste devant la vitre, puis traverse le miroir depuis le trou comblé.",
           "solution": "URDRUDRULU*LLL"
+        },
+        {
+          "name": "Double reflet",
+          "mechanics": ["inamovible", "miroir", "porte", "trou"],
+          "map": [
+            "##########",
+            "######.DE#",
+            "######+.##",
+            "#####...##",
+            "####.#OM.#",
+            "####O#...#",
+            "#PI.MO..##",
+            "###.....##",
+            "##########"
+          ],
+          "teach": [
+            "Finale du monde 4 : deux miroirs, plusieurs téléportations, et le bloc inamovible à faire voyager.",
+            "Le bloc inamovible ne se pousse pas : il traverse le premier miroir avec toi, puis le second l'envoie boucher le trou de la colonne.",
+            "Le second miroir, lui, se pousse : une fois le trou bouché, il monte jusqu'à l'interrupteur, et sert une dernière fois de passage vers la porte."
+          ],
+          "hint": "Traverse le premier miroir avec le bloc inamovible, place le second miroir sous lui pour l'envoyer dans le trou, puis pousse ce miroir jusqu'à l'interrupteur.",
+          "solution": "*U*DRDLDDL*D*UUU*RR"
         }
       ]
     }

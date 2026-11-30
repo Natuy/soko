@@ -84,3 +84,70 @@ export function progression(worlds, solvedNames) {
   }
   return state;
 }
+
+// ---- Nœuds qui manquent de niveaux ----
+// Une branche : 2 à 6 niveaux obligatoires, et une découverte en premier.
+// Une jonction : au moins 2 niveaux (une jonction d'un seul niveau ne justifie pas le croisement).
+export const BRANCH_MIN = 2, BRANCH_MAX = 6, JUNCTION_MIN = 2;
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+
+// Renvoie [{ id, name, kind, world, count, missing, issues: [texte] }] pour chaque nœud à compléter,
+// dans l'ordre du jeu. missing : nombre de niveaux à ajouter pour atteindre le minimum.
+export function graphGaps(worlds) {
+  const out = [], { nodes, order } = buildGraph(worlds);
+  for (const id of order) {
+    const n = nodes.get(id), must = n.levels.filter(l => !l.bonus).length, issues = [];
+    let missing = 0;
+    if (n.kind === 'branche') {
+      if (must < BRANCH_MIN) { missing = BRANCH_MIN - must; issues.push((must ? plural(must, 'niveau obligatoire') : 'aucun niveau') + `, il en faut ${BRANCH_MIN} à ${BRANCH_MAX}`); }
+      if (must > BRANCH_MAX) issues.push(`${must} niveaux obligatoires, plus que ${BRANCH_MAX} : passer les plus durs en bonus ou ouvrir une autre branche`);
+      if (n.levels.length && n.levels[0].stage !== 'Découverte') issues.push('ne commence pas par une découverte');
+    } else if (n.kind === 'jonction' && n.levels.length < JUNCTION_MIN) {
+      missing = JUNCTION_MIN - n.levels.length;
+      issues.push((n.levels.length ? 'un seul niveau' : 'aucun niveau') + `, il en faut au moins ${JUNCTION_MIN}`);
+    }
+    if (issues.length) out.push({ id, name: n.name, kind: n.kind, world: n.world, count: n.levels.length, missing, issues });
+  }
+  return out;
+}
+
+// ---- Mise en page du graphe (sans DOM) ----
+// Colonne = profondeur (le plus long chemin depuis le tronc). Dans chaque colonne, les nœuds sont
+// rangés par la méthode des barycentres : plusieurs passes, de gauche à droite (position moyenne des
+// prérequis) puis de droite à gauche (position moyenne des suivants), en gardant l'ordre qui croise
+// le moins d'arêtes.
+// Renvoie { cols, rows, pos: Map id → { col, row } } ; row peut être fractionnaire (colonnes centrées).
+export function layoutGraph(worlds) {
+  const { nodes, order } = buildGraph(worlds), depth = new Map(), cols = [], next = new Map(order.map(id => [id, []]));
+  for (const id of order) {
+    const reqs = nodes.get(id).requires;
+    depth.set(id, Math.max(-1, ...reqs.map(r => depth.get(r))) + 1);
+    (cols[depth.get(id)] ||= []).push(id);
+    for (const r of reqs) next.get(r).push(id);
+  }
+  const rows = Math.max(...cols.map(c => c.length)), edges = order.flatMap(id => nodes.get(id).requires.map(r => [r, id]));
+  const place = () => { const pos = new Map(); cols.forEach((col, c) => col.forEach((id, i) => pos.set(id, { col: c, row: i + (rows - col.length) / 2 }))); return pos; };
+  // croisements : deux arêtes se croisent si leur ordre vertical s'inverse sur la partie commune de leurs colonnes
+  const crossings = pos => {
+    const yAt = ([a, b], x) => { const p = pos.get(a), q = pos.get(b); return p.row + (q.row - p.row) * (x - p.col) / (q.col - p.col); };
+    let n = 0;
+    for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
+      const e = edges[i], f = edges[j], lo = Math.max(pos.get(e[0]).col, pos.get(f[0]).col), hi = Math.min(pos.get(e[1]).col, pos.get(f[1]).col);
+      if (lo >= hi || e[0] === f[0] || e[1] === f[1]) continue;
+      if ((yAt(e, lo) - yAt(f, lo)) * (yAt(e, hi) - yAt(f, hi)) < 0) n++;
+    }
+    return n;
+  };
+  const sortBy = (col, ids, pos) => {
+    const k = new Map(col.map(id => { const ys = ids(id).map(o => pos.get(o).row); return [id, ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : pos.get(id).row]; }));
+    col.sort((a, b) => k.get(a) - k.get(b) || order.indexOf(a) - order.indexOf(b));
+  };
+  let best = place(), bestN = crossings(best);
+  for (let pass = 0; pass < 8; pass++) {
+    for (let c = 1; c < cols.length; c++) sortBy(cols[c], id => nodes.get(id).requires, place());
+    for (let c = cols.length - 2; c > 0; c--) sortBy(cols[c], id => next.get(id), place());
+    const pos = place(), n = crossings(pos);
+    if (n < bestN) { best = pos; bestN = n; }
+  }
+  return { cols: cols.length, rows, pos: best, crossings: bestN };
+}

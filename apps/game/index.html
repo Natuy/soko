@@ -77,6 +77,28 @@
             .lv.solved { border-color: rgba(46, 138, 92, 0.6); background: rgba(46, 138, 92, 0.12); }
             .lv.current { box-shadow: 0 0 0 2px var(--accent); }
 
+            /* carte des niveaux (dessin : packages/core/src/graph-svg.js) */
+            .menu.full { width: min(1240px, 100%); height: 100%; }
+            .hbtns { display: flex; gap: 8px; align-items: center; }
+            .pill { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
+            .pill:hover, .pill:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+            #map-wrap { flex: 1; min-height: 0; overflow: auto; }
+            .graph { display: block; font-family: inherit; }
+            .graph .ge { fill: none; stroke: rgba(240, 230, 214, 0.25); stroke-width: 1.3; transition: opacity 0.15s; }
+            .graph .ge.locked { stroke-dasharray: 3 4; }
+            .graph .gn { cursor: pointer; outline: none; transition: opacity 0.15s; }
+            .graph .gn rect { fill: rgba(255, 255, 255, 0.05); stroke: rgba(240, 230, 214, 0.35); stroke-width: 1.2; }
+            .graph .gn.jonction rect { fill: rgba(232, 179, 58, 0.1); stroke: rgba(232, 179, 58, 0.6); }
+            .graph .gn.tronc rect { fill: rgba(240, 230, 214, 0.14); }
+            .graph .gn.done rect { fill: rgba(46, 138, 92, 0.22); stroke: #3fae75; }
+            .graph .gn.locked, .graph .gn.empty { cursor: default; opacity: 0.4; }
+            .graph .gn:not(.locked):not(.empty):hover rect, .graph .gn:focus-visible rect { stroke: var(--accent); stroke-width: 2.2; }
+            .graph .gt { font-size: 12px; font-weight: 650; fill: var(--ink); }
+            .graph .gs, .graph .gw { font-size: 10.5px; fill: var(--muted); }
+            .graph .gn.done .gs { fill: #8fd4a8; }
+            .graph.dim .ge:not(.hl), .graph.dim .gn:not(.hl) { opacity: 0.15; }
+            .graph .ge.hl { stroke: var(--accent); stroke-width: 2.2; }
+
             /* commandes et options */
             .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; }
             kbd { display: inline-block; min-width: 26px; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); border-bottom-width: 2px; font: 12px ui-monospace, monospace; text-align: center; }
@@ -105,6 +127,7 @@
                 <h1>Puzzle à blocs</h1>
                 <p class="sub">Pousse, fais rouler, traverse les miroirs : atteins la sortie.</p>
                 <button class="primary" id="continue" data-go="continue">Jouer</button>
+                <button data-go="map">Carte des niveaux</button>
                 <button data-go="levels">Choisir un niveau</button>
                 <button data-go="help">Commandes</button>
                 <button data-go="options">Options</button>
@@ -112,8 +135,14 @@
             </section>
 
             <section class="menu wide" id="m-levels" hidden>
-                <header><h2>Niveaux</h2><button class="icon" data-go="back" aria-label="Retour">✕</button></header>
+                <header><h2>Niveaux</h2><span class="hbtns"><button class="pill" data-go="map">Carte</button><button class="icon" data-go="back" aria-label="Retour">✕</button></span></header>
                 <div id="level-list"></div>
+            </section>
+
+            <section class="menu full" id="m-map" hidden>
+                <header><h2>Carte</h2><span class="hbtns"><button class="pill" data-go="levels">Liste</button><button class="icon" data-go="back" aria-label="Retour">✕</button></span></header>
+                <p class="note">Termine les niveaux obligatoires d'une branche pour ouvrir les jonctions qui en partent. Clique sur un nœud ouvert pour jouer.</p>
+                <div id="map-wrap"></div>
             </section>
 
             <section class="menu" id="m-pause" hidden>

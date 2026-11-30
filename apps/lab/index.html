@@ -13,11 +13,30 @@
 
   <div class="tabs" role="tablist">
     <button id="tb-play" class="on" role="tab">Jouer</button>
+    <button id="tb-graph" role="tab">Graphe</button>
     <button id="tb-mech" role="tab">Mécaniques</button>
     <button id="tb-princ" role="tab">Principes</button>
     <button id="tb-ideas" role="tab">Idées</button>
     <button id="tb-edit" role="tab">Éditeur</button>
     <button id="tb-table" role="tab">Tableau</button>
+  </div>
+
+  <div id="tab-graph" hidden>
+    <p class="sub" style="margin-top:-4px">La progression : le tronc commun, les branches (une mécanique seule) et les jonctions (deux nœuds terminés). Survole un nœud pour voir ses liens et ses niveaux, clique pour jouer son premier niveau.</p>
+    <div class="card">
+      <div class="ed-bar g-bar">
+        <span class="g-key"><i class="k-tronc"></i>tronc</span><span class="g-key"><i class="k-branche"></i>branche</span><span class="g-key"><i class="k-jonction"></i>jonction</span>
+        <span class="g-key" id="g-key-gap"><i class="k-gap"></i>manque de niveaux</span>
+        <span class="g-key" id="g-key-prog" hidden><i class="k-done"></i>terminé</span>
+        <label class="g-opt"><input type="checkbox" id="g-prog"> Ma progression</label>
+      </div>
+      <div class="g-wrap" id="g-wrap"></div>
+    </div>
+    <div class="card">
+      <h3>Nœuds qui manquent de niveaux</h3>
+      <p class="ed-note" id="g-rule"></p>
+      <div class="tbl-wrap"><table class="tbl" id="g-gaps"></table></div>
+    </div>
   </div>
 
   <div id="tab-mech" hidden>

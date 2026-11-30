@@ -1,7 +1,7 @@
 // Lab : jeu en version simple, mécaniques, principes et éditeur de niveaux.
 // Les règles, le solveur et les niveaux viennent de packages/core : rien de tout ça n'est défini ici.
 import { renderCharts } from './charts.js';
-import { sticky, parseLevel, add, translate, step, teleportPlan, actionDir, teleport, isWin, applyMove, AN, LEVELS, GRAPH, checkLevel } from '../../../packages/core/src/index.js';
+import { sticky, parseLevel, add, translate, step, teleportPlan, actionDir, teleport, isWin, applyMove, AN, LEVELS, GRAPH, checkLevel, graphSvg, graphGaps, BRANCH_MIN, BRANCH_MAX, JUNCTION_MIN, WORLDS as WORLD_FILES } from '../../../packages/core/src/index.js';
 
 // Textes pédagogiques, rangés par nom de niveau (ils sont stockés avec chaque niveau dans /levels).
 const TEXTS = Object.fromEntries(LEVELS.map(l => [l.name, { teach: l.teach, hint: l.hint }]));
@@ -250,11 +250,11 @@ const MECHS = [
   { w: 0, name: 'Le déflecteur', sw: 'defl',
     regle: ['Fixe : bloque le joueur et les blocs poussés.', "Un rond qui l'atteint tourne de 90° et continue. Si la sortie du virage est bloquée, il s'arrête devant.", "Le pendule traverse le virage."],
     permet: ['Envoyer un rond là où le joueur ne peut pas le pousser.', 'Des demi-tours et des tirs indirects, par exemple pour briser un cassant hors d\'atteinte.'],
-    levels: ['Virage', 'Deux virages', "Retour à l'envoyeur", 'Pendule en virage', 'Coup de billard', 'Rond voyageur', 'Ricochet'] },
+    levels: ['Virage', 'Deux virages', "Retour à l'envoyeur", 'Pendule en virage', 'Coup de billard', 'Virage fermé', 'Rond voyageur', 'Atterrissage', 'Ricochet'] },
   { w: 0, name: 'Interrupteur et porte', sw: 'inter',
     regle: ['Les portes sont ouvertes tant que tous les interrupteurs sont pressés, par le joueur ou par un bloc arrêté dessus.', 'Un rond qui ne fait que passer ne compte pas.', "La porte se ferme dès que l'interrupteur est libéré, sauf si quelqu'un est dans l'encadrement."],
     permet: ["Le joueur ne peut pas presser et passer : il faut y laisser un bloc.", 'Une porte fermée bloque aussi le regard des miroirs : elle sert de volet.', "Arrêter un rond pile sur l'interrupteur grâce à une butée.", "Combiner avec le pendule pour agir sans quitter l'interrupteur."],
-    levels: ['Interrupteur', "Le rond ne s'arrête pas", 'Sans bouger', 'Ricochet', "Décaler l'essieu", 'Essieu et interrupteur', 'Double reflet', 'Volet'] },
+    levels: ['Interrupteur', 'Cale', "Le rond ne s'arrête pas", 'Porte-butée', 'Sans bouger', 'Ricochet', "Décaler l'essieu", 'Essieu et interrupteur', 'Double reflet', 'Volet'] },
   { w: 1, name: 'Le demi-carré', sw: 'demi',
     regle: ["Ne se pousse que par sa face plate (le côté foncé) : il n'avance que dans le sens de sa pointe.", 'Peut boucher un trou.'],
     permet: ['Des choix irréversibles : impossible de le ramener.', 'Des pièges : mal poussé, il bouche un couloir pour toujours.', "Imposer une rangée ou une colonne, et une butée qu'on ne place que dans un sens."],
@@ -262,11 +262,11 @@ const MECHS = [
   { w: 1, name: 'Le bloc cassant', sw: 'cassant',
     regle: ['Se pousse comme un carré et peut boucher un trou.', "Un rond qui le percute s'arrête devant et le brise, même collé à lui si on le pousse. Rien d'autre ne le casse.", "Cette propriété cassante n'est pas réservée à ce bloc : le mur transparent l'a aussi (monde 5)."],
     permet: ['Une butée à usage unique.', 'Un verrou impossible à déplacer sans tout bloquer, à briser de loin.', 'Libérer un bloc qui lui est collé.'],
-    levels: ['Une seule fois', 'Le verrou', 'Coup de billard', 'Pont ou butée', 'Le choc suffit', 'Atelier', 'Détacher'] },
+    levels: ['Une seule fois', 'Le verrou', 'Coup de billard', 'Virage fermé', 'Pont ou butée', 'Pont jetable', 'Le choc suffit', 'Atelier', 'Détacher'] },
   { w: 2, name: 'Le bloc collant', sw: 'colle',
     regle: ["Carré ou rond, il se colle à tous les blocs qu'il touche au même moment (pas aux murs), puis perd sa colle.", "Un rond qui roule s'agrippe à un bloc collant qu'il frôle, et inversement.", "Un groupe se pousse comme un carré. Il passe au-dessus d'un trou et ne tombe que s'il est entièrement au-dessus du vide.", 'Le joueur ne peut pas pousser un bloc suspendu au-dessus du vide.'],
     permet: ['Pousser plusieurs blocs à la fois.', 'Faire traverser des trous à un bloc.', 'Une butée sur le côté du trajet d\'un rond.', 'Des pièges : collé, un bloc ne peut plus boucher un trou seul.'],
-    levels: ['Ça colle', 'Ne pas toucher', 'Pont volant', 'Détacher', 'Butée sur le côté', 'Convoi', 'Séparer'] },
+    levels: ['Ça colle', 'Ne pas toucher', 'Pont volant', 'Pont jetable', 'Détacher', 'Miroir porté', 'Butée sur le côté', 'Convoi', 'Séparer'] },
   { w: 2, name: "L'essieu", sw: 'essieu',
     regle: ['Des ronds collés côte à côte, poussés dans la largeur, roulent ensemble. Poussés dans la longueur, ils glissent d\'une case comme un carré.', "Il s'arrête dès qu'une bille rencontre un obstacle, et contre un déflecteur.", 'Il lance tous les ronds qu\'il frappe. Contre un rond et un carré, seul le rond part.'],
     permet: ['Faire franchir des trous à des ronds.', 'Placer finement un essieu avant de le lancer.', 'Former un essieu en plein trajet, en frôlant un rond collant.'],
@@ -274,7 +274,7 @@ const MECHS = [
   { w: 3, name: 'Le miroir', sw: 'miroir',
     regle: ["Un bloc poussable. Le bouton d'action téléporte par le miroir aligné avec le joueur (même ligne ou même colonne, sans mur entre les deux). Si plusieurs miroirs sont alignés, rien ne se passe.", "Le joueur et tous les blocs entre lui et le miroir passent de l'autre côté, chacun à la même distance.", "Si une case d'arrivée est interdite (mur, bloc, trou pour le joueur), rien ne part. Un bloc qui arrive sur un trou le bouche, et ses liens avec ce qui reste sont rompus."],
     permet: ['Franchir murs et trous.', "Régler le point d'arrivée en déplaçant le miroir.", 'Emporter des blocs de l\'autre côté, ou séparer un groupe collé.'],
-    levels: ['Miroir', 'Régler la distance', 'Bagages', 'Rond voyageur', 'Inamovible', 'Séparer', 'Double reflet'] },
+    levels: ['Miroir', 'Régler la distance', 'Bagages', 'Rond voyageur', 'Atterrissage', 'Miroir porté', 'Inamovible', 'Séparer', 'Double reflet'] },
   { w: 3, name: 'Miroirs de ligne et de colonne', sw: 'mligne',
     regle: ["Le miroir de ligne (barre horizontale) ne fonctionne que dans sa ligne, le miroir de colonne (barre verticale) que dans sa colonne.", "Dans l'autre sens, c'est un bloc ordinaire : il part dans le faisceau d'un autre miroir.", "Comme pour le miroir simple, si le joueur est aligné avec plusieurs miroirs utilisables, rien ne se passe."],
     permet: ['Choisir exactement dans quel sens un miroir agit.', "Emporter un miroir de l'autre côté d'un mur pour s'en servir ensuite.", "Des croisements où deux miroirs s'annulent et où il faut en écarter un."],
@@ -282,11 +282,11 @@ const MECHS = [
   { w: 3, name: 'Le mur transparent', sw: 'vitre',
     regle: ['Arrête le joueur et les blocs poussés, comme un mur.', "Ne bloque pas le regard des miroirs : le faisceau du bouton d'action et celui du miroir à interrupteur le traversent.", "Il est cassant, comme le bloc cassant : un rond qui le percute s'arrête devant et le brise. La case devient un sol libre. Rien d'autre ne le casse."],
     permet: ["Mettre un bloc ou un miroir hors d'atteinte, tout en le laissant visible.", 'Téléporter à travers une vitre ce que le joueur ne peut pas toucher.', "Des pièges : un miroir derrière une vitre rend une case ambiguë.", "Un passage qu'un rond peut ouvrir, et une butée à usage unique (monde 5)."],
-    levels: ['Vitre', 'Prisonnier', 'Trop de reflets', 'Aller-retour', 'Deux pressions', 'Vitrine', 'Bris de verre', 'Deux usages', 'Place nette', 'Sous verre'] },
+    levels: ['Vitre', 'Inébranlable', 'Prisonnier', 'Trop de reflets', 'Aller-retour', 'Deux pressions', 'Vitrine', 'Bris de verre', 'Deux usages', 'Place nette', 'Sous verre'] },
   { w: 3, name: 'Le bloc inamovible', sw: 'inam',
     regle: ['Ne se pousse dans aucune direction.', 'Seule la téléportation peut le déplacer.'],
     permet: ['Amener un bloc sur un interrupteur ou dans un trou sans jamais le pousser.'],
-    levels: ['Inamovible', 'Prisonnier', 'Double reflet', 'Commande à distance', 'Sous verre'] },
+    levels: ['Inébranlable', 'Deux passagers', 'Inamovible', 'Prisonnier', 'Double reflet', 'Commande à distance', 'Sous verre'] },
   { w: 4, name: 'Miroir à interrupteur', sw: 'mz',
     regle: ["Il ne réagit pas au bouton d'action. Il se déclenche quand un interrupteur de miroir (losange) vient d'être pressé, par le joueur ou par un bloc arrêté dessus.", "Tout ce qui est dans sa ligne et sa colonne, sans mur entre les deux, passe de l'autre côté à la même distance, joueur compris. Si une case d'arrivée est interdite, rien ne part.", "Il se déclenche à chaque nouvelle pression : relâcher puis presser à nouveau renvoie tout de l'autre côté.", 'Une porte fermée arrête son regard, comme un mur.'],
     permet: ['Déplacer des blocs à distance, sans être dans le faisceau.', 'Un losange placé dans sa ligne : le bloc qui le presse part aussi.', "Une porte fermée lui cache ce qu'il y a derrière : ouvrir la porte change ce qu'il voit.", 'Téléporter le joueur sans bouton, au moment où un bloc se pose.', 'Placer un bloc inamovible ou atteindre des cases interdites aux poussées.'],
@@ -312,6 +312,41 @@ function renderMechs() {
     root.appendChild(c);
   }
 }
+// ---- Onglet Graphe : la carte des nœuds (dessin dans packages/core/src/graph-svg.js) ----
+// Premier niveau à jouer dans un nœud : le premier obligatoire pas encore réussi, sinon le premier.
+const nodeLevel = id => { const ls = LEVELS.map((l, i) => l.node === id ? i : -1).filter(i => i >= 0); return ls.find(i => !LEVELS[i].bonus && !isSolved(i)) ?? ls[0]; };
+// Survol d'un nœud : ses arêtes et ses voisins ressortent, le reste s'estompe
+function highlightGraph(svg) {
+  const set = id => {
+    svg.classList.toggle('dim', !!id);
+    const near = new Set([id]);
+    svg.querySelectorAll('.ge').forEach(e => { const on = !!id && (e.dataset.a === id || e.dataset.b === id); e.classList.toggle('hl', on); if (on) { near.add(e.dataset.a); near.add(e.dataset.b); } });
+    svg.querySelectorAll('.gn').forEach(g => g.classList.toggle('hl', !!id && near.has(g.dataset.node)));
+  };
+  svg.querySelectorAll('.gn').forEach(g => {
+    g.addEventListener('mouseenter', () => set(g.dataset.node)); g.addEventListener('focus', () => set(g.dataset.node));
+    g.addEventListener('mouseleave', () => set(null)); g.addEventListener('blur', () => set(null));
+  });
+}
+function renderGraph() {
+  const prog = $('g-prog').checked;
+  $('g-key-gap').hidden = prog; $('g-key-prog').hidden = !prog;
+  $('g-wrap').innerHTML = graphSvg(WORLD_FILES, prog ? { solved } : { gaps: true });
+  const svg = $('g-wrap').querySelector('svg');
+  highlightGraph(svg);
+  const open = id => { const i = nodeLevel(id); if (i !== undefined) { showTab('play'); go(i); scrollTo(0, 0); } };
+  svg.querySelectorAll('.gn').forEach(g => {
+    g.onclick = () => open(g.dataset.node);
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset.node); } };
+  });
+  // liste des nœuds à compléter
+  $('g-rule').textContent = `Une branche compte ${BRANCH_MIN} à ${BRANCH_MAX} niveaux obligatoires et commence par une découverte ; une jonction, au moins ${JUNCTION_MIN} niveaux.`;
+  const gaps = graphGaps(WORLD_FILES);
+  $('g-gaps').innerHTML = '<tr><th>Nœud</th><th>Genre</th><th>Monde</th><th>Niveaux</th><th>À ajouter</th><th>Problème</th></tr>' +
+    gaps.map(g => '<tr><td><b>' + g.name + '</b><small>' + (GRAPH.nodes.get(g.id).requires.map(r => GRAPH.nodes.get(r).name).join(' + ') || '') + '</small></td><td>' + g.kind + '</td><td>' + g.world.split(' · ')[0] + '</td><td>' + g.count + '</td><td>' + (g.missing || '—') + '</td><td>' + g.issues.join(' ; ') + '</td></tr>').join('') +
+    '<tr><td colspan="6" class="ed-note">' + gaps.length + ' nœuds à compléter, ' + gaps.reduce((a, g) => a + g.missing, 0) + ' niveaux à ajouter au minimum.</td></tr>';
+}
+$('g-prog').onchange = renderGraph;
 const WORLDS_LIST = () => [...new Set(LEVELS.map(l => l.world))];
 
 const WORLDS = [...new Set(LEVELS.map(l => l.world))];
@@ -371,7 +406,7 @@ $('wrap').addEventListener('pointerup', e => {
 // Redimensionnement : on redessine le plan de l'éditeur, et le plateau s'il n'a pas encore été joué
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!history.length && !rp) build(); if (!$('tab-edit').hidden) edRender(true); if (!$('tab-table').hidden) tblRender(); }, 200); });
 function showTab(name) {
-  for (const n of ['play', 'mech', 'princ', 'ideas', 'edit', 'table']) { $('tab-' + n).hidden = n !== name; $('tb-' + n).classList.toggle('on', n === name); }
+  for (const n of ['play', 'graph', 'mech', 'princ', 'ideas', 'edit', 'table']) { $('tab-' + n).hidden = n !== name; $('tb-' + n).classList.toggle('on', n === name); }
   if (name !== 'play' && rp) { rp.playing = false; rpUI(); }
   if (name === 'edit') { edRender(true); if (!testLevel) $('ed-load').value = cur; }
   if (name === 'table') tblRender();
@@ -379,6 +414,7 @@ function showTab(name) {
 }
 $('tb-ideas').onclick = () => showTab('ideas');
 $('tb-mech').onclick = () => showTab('mech');
+$('tb-graph').onclick = () => { showTab('graph'); renderGraph(); };
 $('tb-princ').onclick = () => showTab('princ');
 $('tb-edit').onclick = () => showTab('edit');
 $('tb-table').onclick = () => showTab('table');
@@ -868,6 +904,7 @@ cur = h ? Math.min(Math.max(+h[1] - 1, 0), LEVELS.length - 1) : 0;
 build();
 if (location.hash === '#idees') showTab('ideas');
 if (location.hash === '#mecaniques') showTab('mech');
+if (location.hash === '#graphe') { showTab('graph'); renderGraph(); }
 if (location.hash === '#principes') showTab('princ');
 if (location.hash === '#tableau') showTab('table');
 if (location.hash === '#editeur' || location.hash === '#editeur-test') showTab('edit');

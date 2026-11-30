@@ -114,16 +114,8 @@
       "id": "cassant",
       "kind": "branche",
       "name": "Le bloc cassant",
-      "requires": ["tronc"],
+      "requires": ["rond"],
       "mechanics": ["cassant"],
-      "levels": []
-    },
-    {
-      "id": "rond-cassant",
-      "kind": "jonction",
-      "name": "Rond × cassant",
-      "requires": ["rond", "cassant"],
-      "mechanics": ["rond", "cassant"],
       "levels": [
         {
           "name": "Une seule fois",
@@ -184,7 +176,7 @@
       "id": "deflecteur-cassant",
       "kind": "jonction",
       "name": "Déflecteur × cassant",
-      "requires": ["deflecteur", "rond-cassant"],
+      "requires": ["deflecteur", "cassant"],
       "mechanics": ["deflecteur", "cassant"],
       "levels": [
         {
@@ -205,15 +197,35 @@
           ],
           "hint": "D'abord : pousser le rond vers la droite. Ensuite : pousser le bloc cassant vers la droite.",
           "solution": "RRDRRRRDD"
+        },
+        {
+          "name": "Virage fermé",
+          "stage": "Twist",
+          "mechanics": ["cassant", "deflecteur", "rond", "trou"],
+          "map": [
+            "#########",
+            "#P......#",
+            "#.#R..R.#",
+            "#.#.#####",
+            "#...O####",
+            "###\\BOE##",
+            "#########"
+          ],
+          "teach": [
+            "Si la sortie du virage est bloquée, le rond s'arrête devant le déflecteur. Un cassant à cette place l'arrête une seule fois, puis se brise.",
+            "Le premier rond s'arrête donc juste devant le déflecteur, d'où il peut repartir sur le côté. Le second, lui, prend le virage."
+          ],
+          "hint": "Lance d'abord le rond qui est au-dessus de la colonne, puis pousse-le dans le trou d'à côté. Ramène ensuite l'autre rond au même endroit.",
+          "solution": "RRDULLDDDRRUUURRRRDLULLLDDDRDRR"
         }
       ]
     },
     {
-      "id": "rond-demi",
+      "id": "demi-cassant",
       "kind": "jonction",
-      "name": "Rond × demi-carré",
-      "requires": ["rond", "demi"],
-      "mechanics": ["rond", "demi"],
+      "name": "Demi-carré × cassant",
+      "requires": ["cassant", "demi"],
+      "mechanics": ["demi", "rond"],
       "levels": [
         {
           "name": "Butée à sens unique",
@@ -233,16 +245,7 @@
           ],
           "hint": "Pousse le demi-carré exactement au-dessus du rond, pas plus loin.",
           "solution": "UUURRDLLDDRRRUDLLLUURRRRRRRR"
-        }
-      ]
-    },
-    {
-      "id": "demi-cassant",
-      "kind": "jonction",
-      "name": "Demi-carré × cassant",
-      "requires": ["rond-cassant", "demi"],
-      "mechanics": ["demi", "cassant"],
-      "levels": [
+        },
         {
           "name": "Le choc suffit",
           "stage": "Twist",

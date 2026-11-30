@@ -70,9 +70,29 @@
       "id": "collant-cassant",
       "kind": "jonction",
       "name": "Collant × cassant",
-      "requires": ["rond-cassant", "collant"],
+      "requires": ["cassant", "collant"],
       "mechanics": ["collant", "cassant"],
       "levels": [
+        {
+          "name": "Pont jetable",
+          "stage": "Approfondissement",
+          "mechanics": ["cassant", "collant", "rond", "trou"],
+          "map": [
+            "###########",
+            "#######..##",
+            "#.R.BC.O..#",
+            "#P....##O##",
+            "########E##",
+            "###########"
+          ],
+          "teach": [
+            "Collés, le cassant et le carré collant forment un groupe qui passe au-dessus d'un trou : un groupe ne tombe que s'il est entièrement au-dessus du vide.",
+            "Laissé au-dessus du trou, le cassant ne se pousse plus. Le rond le brise, puis comble le trou.",
+            "Briser le cassant trop tôt ferait tomber le carré dans le premier trou : il n'y aurait plus rien pour le second."
+          ],
+          "hint": "Pousse le groupe jusqu'à ce que le cassant soit au-dessus du trou, puis lance le rond.",
+          "solution": "RRURRRLDLLLLURRRRRRURDDD"
+        },
         {
           "name": "Détacher",
           "stage": "Twist",

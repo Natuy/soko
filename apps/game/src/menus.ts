@@ -1,8 +1,8 @@
 // Menus du jeu (écran titre, choix du niveau, pause, victoire, commandes, options)
 // et progression du joueur. Simple surcouche HTML au-dessus du canvas.
-import { LEVELS, WORLDS } from "../../../packages/core/src/index.js";
+import { LEVELS, WORLDS, graphSvg } from "../../../packages/core/src/index.js";
 
-export type Mode = "title" | "levels" | "pause" | "win" | "help" | "options" | "play";
+export type Mode = "title" | "levels" | "map" | "pause" | "win" | "help" | "options" | "play";
 export type AnimSpeed = "normale" | "rapide" | "aucune";
 
 // ---- Progression (enregistrée par nom de niveau, comme dans le lab) ----
@@ -52,7 +52,7 @@ export interface MenuActions {
 }
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
-const MENUS: Mode[] = ["title", "levels", "pause", "win", "help", "options"];
+const MENUS: Mode[] = ["title", "levels", "map", "pause", "win", "help", "options"];
 
 export const ui = {
     mode: "title" as Mode,
@@ -78,7 +78,7 @@ export const ui = {
         this.show("title");
     },
 
-    // Boutons : data-go="play", "resume", "levels", "pause", "next", "restart", "title", "help", "options", "back"
+    // Boutons : data-go="play", "resume", "levels", "map", "pause", "next", "restart", "title", "help", "options", "back"
     go(what: string) {
         const a = this.actions;
         switch (what) {
@@ -87,7 +87,7 @@ export const ui = {
             case "restart": return this.startLevel(a.current());
             case "resume": return this.show("play");
             case "back": return this.show(this.back.pop() ?? "title", false);
-            case "levels": case "help": case "options": case "pause": case "title":
+            case "levels": case "map": case "help": case "options": case "pause": case "title":
                 return this.show(what as Mode, what !== "title" && what !== "pause");
         }
     },
@@ -105,9 +105,10 @@ export const ui = {
         this.mode = mode;
         for (const m of MENUS) $(`m-${m}`).hidden = m !== mode;
         $("ui").classList.toggle("on", mode !== "play");
-        $("hud").classList.toggle("dim", mode === "title" || mode === "levels");
+        $("hud").classList.toggle("dim", mode === "title" || mode === "levels" || mode === "map");
         if (mode === "title") { this.actions.title?.(); this.renderTitle(); }
         if (mode === "levels") this.renderLevels();
+        if (mode === "map") this.renderMap();
         if (mode === "pause") this.renderPause();
         if (mode === "options") this.renderOptions();
         if (mode === "win") this.renderWin();
@@ -167,6 +168,46 @@ export const ui = {
             list.appendChild(sec);
         }
         requestAnimationFrame(() => list.querySelector(".current")?.scrollIntoView({ block: "center" }));
+    },
+
+    // Carte : le graphe des nœuds avec la progression du joueur. Un nœud ouvert lance son prochain niveau
+    // (le premier obligatoire pas encore réussi, sinon le premier) ; un nœud verrouillé ne fait rien.
+    renderMap() {
+        const wrap = $("map-wrap");
+        wrap.innerHTML = graphSvg(WORLDS, { solved: progress.solved });
+        const svg = wrap.querySelector("svg")!;
+        const playable = (g: HTMLElement) => !g.classList.contains("locked") && !g.classList.contains("empty");
+        const open = (id: string) => {
+            const idx = LEVELS.map((l, i) => (l.node === id ? i : -1)).filter((i) => i >= 0);
+            const i = idx.find((i) => !LEVELS[i].bonus && !progress.solved.has(LEVELS[i].name)) ?? idx[0];
+            if (i !== undefined) this.startLevel(i);
+        };
+        // survol : les liens du nœud ressortent, le reste s'estompe
+        const hl = (id: string | null) => {
+            svg.classList.toggle("dim", !!id);
+            const near = new Set([id]);
+            svg.querySelectorAll<SVGElement>(".ge").forEach((e) => {
+                const on = !!id && (e.dataset.a === id || e.dataset.b === id);
+                e.classList.toggle("hl", on);
+                if (on) { near.add(e.dataset.a!); near.add(e.dataset.b!); }
+            });
+            svg.querySelectorAll<SVGElement>(".gn").forEach((g) => g.classList.toggle("hl", !!id && near.has(g.dataset.node!)));
+        };
+        svg.querySelectorAll<HTMLElement>(".gn").forEach((g) => {
+            const id = g.dataset.node!;
+            if (!playable(g)) g.removeAttribute("tabindex");
+            g.addEventListener("mouseenter", () => hl(id));
+            g.addEventListener("focus", () => hl(id));
+            g.addEventListener("mouseleave", () => hl(null));
+            g.addEventListener("blur", () => hl(null));
+            g.addEventListener("click", () => playable(g) && open(id));
+            g.addEventListener("keydown", (e) => {
+                if ((e.key === "Enter" || e.key === " ") && playable(g)) { e.preventDefault(); open(id); }
+            });
+        });
+        // centre la vue sur le nœud du niveau en cours
+        const cur = svg.querySelector<SVGGElement>(`.gn[data-node="${LEVELS[this.actions.current()].node}"]`);
+        requestAnimationFrame(() => cur?.scrollIntoView({ block: "center", inline: "center" }));
     },
 
     renderPause() {
