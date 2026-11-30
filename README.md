@@ -32,19 +32,46 @@ Après le premier `bun install`, commite le fichier `bun.lock`. Pense aussi à r
 
 ## Format d'un niveau
 
-Chaque fichier `levels/monde-N.json` contient le nom du monde et la liste de ses niveaux :
+La progression n'est pas linéaire : les niveaux forment un graphe de **nœuds** (règles dans `packages/core/src/graph.js`).
+
+- **tronc** : les bases (carré, trou, sortie), sans prérequis ;
+- **branche** : une mécanique seule, après un seul nœud (`requires` à un élément) ;
+- **jonction** : combine deux nœuds déjà terminés (`requires` à deux éléments).
+
+Un nœud est terminé quand ses niveaux obligatoires sont réussis (les niveaux `"bonus": true` ne comptent pas) ; il s'ouvre quand tous ses prérequis sont terminés (`progression`).
+
+Chaque fichier `levels/monde-N.json` est une région de la carte : le nom du monde et ses nœuds, chacun avec ses niveaux. Un prérequis peut venir d'un autre monde, à condition d'être défini avant.
 
 ```json
 {
-  "lot": "Bases",
-  "stage": "Découverte",
-  "name": "Pousser",
-  "map": ["#######", "##...##", "#P.S.E#", "##...##", "#######"],
-  "teach": ["Ce que le niveau fait découvrir."],
-  "hint": "L'indice.",
-  "solution": "RURDRR"
+  "world": "Monde 1 · Carrés, ronds et déflecteurs",
+  "nodes": [
+    {
+      "id": "rond",
+      "kind": "branche",
+      "name": "Le rond",
+      "requires": ["tronc"],
+      "mechanics": ["rond"],
+      "levels": [
+        {
+          "name": "Ça roule",
+          "stage": "Découverte",
+          "mechanics": ["rond", "trou"],
+          "map": ["###########", "#P.R....OE#", "###########"],
+          "teach": ["Ce que le niveau fait découvrir."],
+          "hint": "L'indice.",
+          "solution": "RRRRRRRR"
+        }
+      ]
+    }
+  ]
 }
 ```
+
+- `mechanics` d'un nœud : la ou les mécaniques qu'il travaille. Chacun de ses niveaux doit toutes les utiliser (sauf le tronc).
+- `mechanics` d'un niveau : toutes celles qu'il utilise. Celles du plan sont vérifiées ; le pendule, invisible sur le plan, se déclare à la main. Un niveau ne peut utiliser que les mécaniques de son nœud et de ses ancêtres : sinon, `bun run test` et le Tableau du lab signalent un prérequis implicite.
+- `stage` (facultatif) : découverte, approfondissement ou twist. C'est une grille de relecture, pas un moule.
+- `bonus` (facultatif) : le niveau ne compte pas pour débloquer la suite.
 
 `solution` est une suite de coups : `U` `D` `L` `R` pour se déplacer, `*` pour le bouton d'action.
 
@@ -53,7 +80,7 @@ Légende des plans : `#` mur · `.` sol · `O` trou · `E` sortie · `P` joueur 
 ## Ajouter ou modifier un niveau
 
 1. Dessine-le dans l'onglet **Éditeur** du lab, puis vérifie-le avec **Résoudre** et **Évaluer**.
-2. **Copier le plan (JSON)**, puis colle-le dans le bon fichier `levels/monde-N.json` avec son nom, son lot, ses textes.
+2. **Copier le plan (JSON)**, puis colle-le dans le bon nœud de `levels/monde-N.json` avec son nom, ses mécaniques, ses textes.
 3. `bun run levels:solve` calcule la solution des niveaux qui n'en ont pas et met à jour le snapshot des tests.
 4. `bun run test`.
 

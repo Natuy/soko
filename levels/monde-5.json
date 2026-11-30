@@ -1,259 +1,321 @@
 {
   "world": "Monde 5 · Miroir à interrupteur",
-  "levels": [
+  "nodes": [
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Découverte",
-      "name": "Reflet à distance",
-      "map": [
-        "############",
-        "#P.S%.Z#..E#",
-        "############"
-      ],
-      "teach": [
-        "Le miroir à interrupteur (cadre turquoise) ne réagit pas au bouton d'action : il se déclenche quand quelque chose se pose sur un interrupteur de miroir (losange).",
-        "Tout ce qui est dans sa ligne et sa colonne passe de l'autre côté, joueur compris."
-      ],
-      "hint": "Pousse le carré sur le losange.",
-      "solution": "RRR"
+      "id": "miroir-inter",
+      "kind": "branche",
+      "name": "Miroir à interrupteur",
+      "requires": ["miroir"],
+      "mechanics": ["miroir-inter"],
+      "levels": [
+        {
+          "name": "Reflet à distance",
+          "stage": "Découverte",
+          "mechanics": ["carre", "miroir-inter"],
+          "map": [
+            "############",
+            "#P.S%.Z#..E#",
+            "############"
+          ],
+          "teach": [
+            "Le miroir à interrupteur (cadre turquoise) ne réagit pas au bouton d'action : il se déclenche quand quelque chose se pose sur un interrupteur de miroir (losange).",
+            "Tout ce qui est dans sa ligne et sa colonne passe de l'autre côté, joueur compris."
+          ],
+          "hint": "Pousse le carré sur le losange.",
+          "solution": "RRR"
+        },
+        {
+          "name": "Devant le miroir",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-inter", "trou"],
+          "map": [
+            "############",
+            "#....#######",
+            "#P.%.Z#OO.E#",
+            "#.SS.#######",
+            "#....#######",
+            "############"
+          ],
+          "teach": [
+            "Quand le losange est dans la ligne du miroir, le bloc qui le presse est emporté aussi, à sa propre distance.",
+            "Deux trous à combler de l'autre côté, à deux distances différentes : chaque carré doit partir de la bonne case, et toi aussi."
+          ],
+          "hint": "D'abord : pousser le carré vers le haut. Ensuite : pousser le carré vers le haut, ce qui déclenche le miroir.",
+          "solution": "DDRUDRUURRR"
+        }
+      ]
     },
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Approfondissement",
-      "name": "Seul un bloc arrêté",
-      "map": [
-        "##########",
-        "#........#",
-        "#PR..%.S.#",
-        "##.#######",
-        "##Z#######",
-        "##########",
-        "##.....E##",
-        "##########"
-      ],
-      "teach": [
-        "Comme pour les portes, un rond qui passe sur le losange ne le déclenche pas : il doit s'y arrêter.",
-        "Il faut donc une butée juste après le losange, et être dans la colonne du miroir au moment où le rond s'arrête."
-      ],
-      "hint": "D'abord : pousser le carré vers la gauche. Ensuite : pousser le rond vers la droite, ce qui déclenche le miroir.",
-      "solution": "URRRRRRRDLULLLLLLDRRRRRR"
+      "id": "rond-miroir-inter",
+      "kind": "jonction",
+      "name": "Rond × miroir à interrupteur",
+      "requires": ["rond", "miroir-inter"],
+      "mechanics": ["rond", "miroir-inter"],
+      "levels": [
+        {
+          "name": "Seul un bloc arrêté",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-inter", "rond"],
+          "map": [
+            "##########",
+            "#........#",
+            "#PR..%.S.#",
+            "##.#######",
+            "##Z#######",
+            "##########",
+            "##.....E##",
+            "##########"
+          ],
+          "teach": [
+            "Comme pour les portes, un rond qui passe sur le losange ne le déclenche pas : il doit s'y arrêter.",
+            "Il faut donc une butée juste après le losange, et être dans la colonne du miroir au moment où le rond s'arrête."
+          ],
+          "hint": "D'abord : pousser le carré vers la gauche. Ensuite : pousser le rond vers la droite, ce qui déclenche le miroir.",
+          "solution": "URRRRRRRDLULLLLLLDRRRRRR"
+        }
+      ]
     },
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Approfondissement",
-      "name": "Devant le miroir",
-      "map": [
-        "############",
-        "#....#######",
-        "#P.%.Z#OO.E#",
-        "#.SS.#######",
-        "#....#######",
-        "############"
-      ],
-      "teach": [
-        "Quand le losange est dans la ligne du miroir, le bloc qui le presse est emporté aussi, à sa propre distance.",
-        "Deux trous à combler de l'autre côté, à deux distances différentes : chaque carré doit partir de la bonne case, et toi aussi."
-      ],
-      "hint": "D'abord : pousser le carré vers le haut. Ensuite : pousser le carré vers le haut, ce qui déclenche le miroir.",
-      "solution": "DDRUDRUURRR"
+      "id": "vitre-miroir-inter",
+      "kind": "jonction",
+      "name": "Vitre × miroir à interrupteur",
+      "requires": ["vitre", "miroir-inter"],
+      "mechanics": ["vitre", "miroir-inter"],
+      "levels": [
+        {
+          "name": "Échange",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-inter", "trou", "vitre"],
+          "map": [
+            "###########",
+            "#....######",
+            "#P%%.ZTOS##",
+            "#..S.##E###",
+            "#....######",
+            "###########"
+          ],
+          "teach": [
+            "Les deux côtés du miroir à interrupteur bougent en même temps : ce qui arrive peut prendre la place de ce qui part.",
+            "Choisis bien quel losange presser, et avec quoi : la distance décide où chacun arrive."
+          ],
+          "hint": "D'abord : pousser le carré vers le haut, ce qui déclenche le miroir. Ensuite : marcher sur le losange vers le haut, ce qui déclenche le miroir.",
+          "solution": "DDRRUUD"
+        },
+        {
+          "name": "Aller-retour",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-inter", "trou", "vitre"],
+          "map": [
+            "##########",
+            "###E##O.##",
+            "###.##SS.#",
+            "#P%OTZ..%#",
+            "######...#",
+            "##########"
+          ],
+          "teach": [
+            "Le miroir à interrupteur se déclenche à chaque nouvelle pression, sur n'importe quel losange.",
+            "Une première pression t'envoie de l'autre côté de la vitre, une seconde te ramène, avec ce que tu as placé dans la ligne. Encore faut-il choisir le bon carré, à la bonne distance."
+          ],
+          "hint": "D'abord : marcher sur le losange vers la droite, ce qui déclenche le miroir. Ensuite : pousser le carré vers le haut.",
+          "solution": "RLLUURDRDRUU"
+        },
+        {
+          "name": "Deux pressions",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-inter", "trou", "vitre"],
+          "map": [
+            "###########",
+            "#...O######",
+            "#....###E##",
+            "#PSS%TZ.O##",
+            "#...#######",
+            "###########"
+          ],
+          "teach": [
+            "Le même miroir sert deux fois : d'abord pour un carré, ensuite pour toi.",
+            "Poussé le long de la ligne du miroir, un carré t'entraîne avec lui, et ta case d'arrivée est un mur : il faut le faire arriver sur le losange par le haut.",
+            "Il y a deux carrés : l'un part par le miroir, l'autre doit d'abord boucher le trou du haut pour te laisser passer."
+          ],
+          "hint": "Monte les deux carrés, comble le trou du haut avec l'un, pousse l'autre sur le losange par le haut, puis marche toi-même sur le losange.",
+          "solution": "DRUDRULURLLURRRDDU"
+        },
+        {
+          "name": "Vitrine",
+          "stage": "Twist",
+          "mechanics": ["carre", "miroir-inter", "trou", "vitre"],
+          "map": [
+            "#########",
+            "#####S###",
+            "#####T###",
+            "#P.%#Z###",
+            "#.S.O.###",
+            "##..#O###",
+            "#####E###",
+            "#########"
+          ],
+          "teach": [
+            "Un bloc enfermé derrière une vitre est hors d'atteinte pour le joueur, mais pas pour un miroir.",
+            "Le miroir à interrupteur voit le carré à travers la vitre et l'envoie boucher le trou."
+          ],
+          "hint": "D'abord : pousser le carré vers la droite. Ensuite : marcher sur le losange vers le haut, ce qui déclenche le miroir.",
+          "solution": "DRRUDRRDD"
+        }
+      ]
     },
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Approfondissement",
-      "name": "Échange",
-      "map": [
-        "###########",
-        "#....######",
-        "#P%%.ZTOS##",
-        "#..S.##E###",
-        "#....######",
-        "###########"
-      ],
-      "teach": [
-        "Les deux côtés du miroir à interrupteur bougent en même temps : ce qui arrive peut prendre la place de ce qui part.",
-        "Choisis bien quel losange presser, et avec quoi : la distance décide où chacun arrive."
-      ],
-      "hint": "D'abord : pousser le carré vers le haut, ce qui déclenche le miroir. Ensuite : marcher sur le losange vers le haut, ce qui déclenche le miroir.",
-      "solution": "DDRRUUD"
+      "id": "porte-miroir-inter",
+      "kind": "jonction",
+      "name": "Porte × miroir à interrupteur",
+      "requires": ["porte", "miroir-inter"],
+      "mechanics": ["porte", "miroir-inter"],
+      "levels": [
+        {
+          "name": "Volet",
+          "stage": "Découverte",
+          "mechanics": ["carre", "miroir-inter", "porte", "trou"],
+          "map": [
+            "############",
+            "####.#######",
+            "####+#######",
+            "####S#######",
+            "#EO.P#Z.D.S#",
+            "####%#######",
+            "############"
+          ],
+          "teach": [
+            "Une porte fermée bloque le regard du miroir à interrupteur, comme un mur. Ouverte, elle le laisse voir.",
+            "Il faut ouvrir la porte avant de déclencher le miroir, pour qu'il voie le carré caché derrière et l'envoie boucher le trou."
+          ],
+          "hint": "Pousse le carré sur l'interrupteur de la porte, puis marche sur le losange.",
+          "solution": "UDDULLL"
+        }
+      ]
     },
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Approfondissement",
-      "name": "Aller-retour",
-      "map": [
-        "##########",
-        "###E##O.##",
-        "###.##SS.#",
-        "#P%OTZ..%#",
-        "######...#",
-        "##########"
-      ],
-      "teach": [
-        "Le miroir à interrupteur se déclenche à chaque nouvelle pression, sur n'importe quel losange.",
-        "Une première pression t'envoie de l'autre côté de la vitre, une seconde te ramène, avec ce que tu as placé dans la ligne. Encore faut-il choisir le bon carré, à la bonne distance."
-      ],
-      "hint": "D'abord : marcher sur le losange vers la droite, ce qui déclenche le miroir. Ensuite : pousser le carré vers le haut.",
-      "solution": "RLLUURDRDRUU"
+      "id": "inamovible-miroir-inter",
+      "kind": "jonction",
+      "name": "Inamovible × miroir à interrupteur",
+      "requires": ["inamovible-porte", "miroir-inter"],
+      "mechanics": ["inamovible", "miroir-inter"],
+      "levels": [
+        {
+          "name": "Commande à distance",
+          "stage": "Twist",
+          "mechanics": ["carre", "inamovible", "miroir-inter", "porte", "trou"],
+          "map": [
+            "##########",
+            "#P.O.#I###",
+            "#OS..S.###",
+            "#....#Z###",
+            "#O.....###",
+            "#.#%.#+###",
+            "#ODO######",
+            "##E#######",
+            "##########"
+          ],
+          "teach": [
+            "Le miroir à interrupteur déplace des blocs sans que le joueur soit dans le faisceau : en marchant sur le losange, tu envoies le bloc inamovible sur l'interrupteur de la porte.",
+            "Mais il se redéclenche à chaque nouvelle pression : un carré poussé sur le losange renverrait le bloc ailleurs. Une fois le bloc posé, écarte le miroir.",
+            "Deux trous barrent le chemin de la porte : il faut un carré pour chacun, le second en passant par le losange."
+          ],
+          "hint": "Marche sur le losange, puis pousse le miroir vers le haut. Comble ensuite les trous avec les deux carrés, le second en le faisant passer par le losange.",
+          "solution": "RDRDDDURRRUULLLLLDRURDDDDLD"
+        }
+      ]
     },
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Approfondissement",
-      "name": "Deux pressions",
-      "map": [
-        "###########",
-        "#...O######",
-        "#....###E##",
-        "#PSS%TZ.O##",
-        "#...#######",
-        "###########"
-      ],
-      "teach": [
-        "Le même miroir sert deux fois : d'abord pour un carré, ensuite pour toi.",
-        "Poussé le long de la ligne du miroir, un carré t'entraîne avec lui, et ta case d'arrivée est un mur : il faut le faire arriver sur le losange par le haut.",
-        "Il y a deux carrés : l'un part par le miroir, l'autre doit d'abord boucher le trou du haut pour te laisser passer."
-      ],
-      "hint": "Monte les deux carrés, comble le trou du haut avec l'un, pousse l'autre sur le losange par le haut, puis marche toi-même sur le losange.",
-      "solution": "DRUDRULURLLURRRDDU"
+      "id": "rond-vitre",
+      "kind": "jonction",
+      "name": "Rond × vitre (la vitre se brise)",
+      "requires": ["rond", "vitre"],
+      "mechanics": ["rond", "vitre"],
+      "levels": [
+        {
+          "name": "Bris de verre",
+          "stage": "Découverte",
+          "mechanics": ["rond", "trou", "vitre"],
+          "map": [
+            "###########",
+            "#P.R...TOE#",
+            "###########"
+          ],
+          "teach": [
+            "Le mur transparent est cassant, comme le bloc cassant : un rond qui le percute s'arrête devant et le brise.",
+            "La case de la vitre devient un sol libre. Le rond, relancé, peut maintenant la traverser."
+          ],
+          "hint": "Pousse le rond une première fois, puis une seconde.",
+          "solution": "RRRRRRRR"
+        },
+        {
+          "name": "Deux usages",
+          "stage": "Approfondissement",
+          "mechanics": ["rond", "trou", "vitre"],
+          "map": [
+            "#########",
+            "#.......#",
+            "#P.R..T.#",
+            "#.....#O#",
+            "#######E#",
+            "#########"
+          ],
+          "teach": [
+            "Le rond qui brise la vitre ne disparaît pas : il s'arrête devant, et peut encore servir.",
+            "Il faut le relancer à travers la vitre brisée, puis le faire tomber dans le trou depuis le bon côté."
+          ],
+          "hint": "Brise la vitre, relance le rond jusqu'au mur, puis fais le tour par le haut pour le pousser dans le trou.",
+          "solution": "RRRRURRDDD"
+        },
+        {
+          "name": "Place nette",
+          "stage": "Twist",
+          "mechanics": ["miroir", "rond", "trou", "vitre"],
+          "map": [
+            "##########",
+            "###.OM#TE#",
+            "#P..###.##",
+            "#.RR...R.#",
+            "#....OO..#",
+            "##########"
+          ],
+          "teach": [
+            "Le miroir voit à travers la vitre, mais la case d'arrivée doit être libre : tant que la vitre est là, il ne t'emmène nulle part.",
+            "Brise-la d'abord avec un rond, par en dessous, puis traverse le miroir pour atterrir à sa place.",
+            "Pour atteindre la colonne du rond, il faut d'abord combler les deux trous du bas."
+          ],
+          "hint": "D'abord : descendre les deux ronds de gauche et les faire rouler dans les trous du bas. Ensuite : pousser le rond de droite vers le haut, puis traverser le miroir depuis la ligne du haut.",
+          "solution": "RDURDLLDRRRRRRRULLLLUU*R"
+        }
+      ]
     },
     {
-      "lot": "Miroir à interrupteur",
-      "stage": "Twist",
-      "name": "Commande à distance",
-      "map": [
-        "##########",
-        "#P.O.#I###",
-        "#OS..S.###",
-        "#....#Z###",
-        "#O.....###",
-        "#.#%.#+###",
-        "#ODO######",
-        "##E#######",
-        "##########"
-      ],
-      "teach": [
-        "Le miroir à interrupteur déplace des blocs sans que le joueur soit dans le faisceau : en marchant sur le losange, tu envoies le bloc inamovible sur l'interrupteur de la porte.",
-        "Mais il se redéclenche à chaque nouvelle pression : un carré poussé sur le losange renverrait le bloc ailleurs. Une fois le bloc posé, écarte le miroir.",
-        "Deux trous barrent le chemin de la porte : il faut un carré pour chacun, le second en passant par le losange."
-      ],
-      "hint": "Marche sur le losange, puis pousse le miroir vers le haut. Comble ensuite les trous avec les deux carrés, le second en le faisant passer par le losange.",
-      "solution": "RDRDDDURRRUULLLLLDRURDDDDLD"
-    },
-    {
-      "lot": "Ce que voit le miroir",
-      "stage": "Découverte",
-      "name": "Volet",
-      "map": [
-        "############",
-        "####.#######",
-        "####+#######",
-        "####S#######",
-        "#EO.P#Z.D.S#",
-        "####%#######",
-        "############"
-      ],
-      "teach": [
-        "Une porte fermée bloque le regard du miroir à interrupteur, comme un mur. Ouverte, elle le laisse voir.",
-        "Il faut ouvrir la porte avant de déclencher le miroir, pour qu'il voie le carré caché derrière et l'envoie boucher le trou."
-      ],
-      "hint": "Pousse le carré sur l'interrupteur de la porte, puis marche sur le losange.",
-      "solution": "UDDULLL"
-    },
-    {
-      "lot": "Ce que voit le miroir",
-      "stage": "Twist",
-      "name": "Vitrine",
-      "map": [
-        "#########",
-        "#####S###",
-        "#####T###",
-        "#P.%#Z###",
-        "#.S.O.###",
-        "##..#O###",
-        "#####E###",
-        "#########"
-      ],
-      "teach": [
-        "Un bloc enfermé derrière une vitre est hors d'atteinte pour le joueur, mais pas pour un miroir.",
-        "Le miroir à interrupteur voit le carré à travers la vitre et l'envoie boucher le trou."
-      ],
-      "hint": "D'abord : pousser le carré vers la droite. Ensuite : marcher sur le losange vers le haut, ce qui déclenche le miroir.",
-      "solution": "DRRUDRRDD"
-    },
-    {
-      "lot": "La vitre se brise",
-      "stage": "Découverte",
-      "name": "Bris de verre",
-      "map": [
-        "###########",
-        "#P.R...TOE#",
-        "###########"
-      ],
-      "teach": [
-        "Le mur transparent est cassant, comme le bloc cassant : un rond qui le percute s'arrête devant et le brise.",
-        "La case de la vitre devient un sol libre. Le rond, relancé, peut maintenant la traverser."
-      ],
-      "hint": "Pousse le rond une première fois, puis une seconde.",
-      "solution": "RRRRRRRR"
-    },
-    {
-      "lot": "La vitre se brise",
-      "stage": "Approfondissement",
-      "name": "Deux usages",
-      "map": [
-        "#########",
-        "#.......#",
-        "#P.R..T.#",
-        "#.....#O#",
-        "#######E#",
-        "#########"
-      ],
-      "teach": [
-        "Le rond qui brise la vitre ne disparaît pas : il s'arrête devant, et peut encore servir.",
-        "Il faut le relancer à travers la vitre brisée, puis le faire tomber dans le trou depuis le bon côté."
-      ],
-      "hint": "Brise la vitre, relance le rond jusqu'au mur, puis fais le tour par le haut pour le pousser dans le trou.",
-      "solution": "RRRRURRDDD"
-    },
-    {
-      "lot": "La vitre se brise",
-      "stage": "Twist",
-      "name": "Place nette",
-      "map": [
-        "##########",
-        "###.OM#TE#",
-        "#P..###.##",
-        "#.RR...R.#",
-        "#....OO..#",
-        "##########"
-      ],
-      "teach": [
-        "Le miroir voit à travers la vitre, mais la case d'arrivée doit être libre : tant que la vitre est là, il ne t'emmène nulle part.",
-        "Brise-la d'abord avec un rond, par en dessous, puis traverse le miroir pour atterrir à sa place.",
-        "Pour atteindre la colonne du rond, il faut d'abord combler les deux trous du bas."
-      ],
-      "hint": "D'abord : descendre les deux ronds de gauche et les faire rouler dans les trous du bas. Ensuite : pousser le rond de droite vers le haut, puis traverser le miroir depuis la ligne du haut.",
-      "solution": "RDURDLLDRRRRRRRULLLLUU*R"
-    },
-    {
-      "lot": "Finale du monde",
-      "stage": "",
-      "name": "Sous verre",
-      "map": [
-        "###########",
-        "#P.ROO.%T##",
-        "#.RR.##OD##",
-        "##O..##Z.##",
-        "########E##",
-        "#######+###",
-        "###########"
-      ],
-      "teach": [
-        "Finale du monde 5 : un seul geste doit tout faire. Le rond s'arrête sur le losange grâce à la vitre, la brise, et le miroir à interrupteur l'envoie sur l'interrupteur de la porte, enfermé sous lui.",
-        "Avant ça, il faut un chemin jusqu'au losange : deux trous barrent la ligne du haut, et il n'y a que trois ronds.",
-        "Piège : un rond qui tombe dans le trou du bas, ou qui part trop tôt vers le losange, et il n'en reste plus assez."
-      ],
-      "hint": "Comble les deux trous de la ligne du haut avec deux ronds, puis amène le troisième sur cette ligne et lance-le vers la droite.",
-      "solution": "DRURRDDRULURLLLDRRDRULURRRRRDDD"
+      "id": "sous-verre",
+      "kind": "jonction",
+      "name": "Vitre brisée × miroir à interrupteur",
+      "requires": ["rond-vitre", "porte-miroir-inter"],
+      "mechanics": ["rond", "vitre", "miroir-inter", "porte"],
+      "levels": [
+        {
+          "name": "Sous verre",
+          "mechanics": ["miroir-inter", "porte", "rond", "trou", "vitre"],
+          "map": [
+            "###########",
+            "#P.ROO.%T##",
+            "#.RR.##OD##",
+            "##O..##Z.##",
+            "########E##",
+            "#######+###",
+            "###########"
+          ],
+          "teach": [
+            "Finale du monde 5 : un seul geste doit tout faire. Le rond s'arrête sur le losange grâce à la vitre, la brise, et le miroir à interrupteur l'envoie sur l'interrupteur de la porte, enfermé sous lui.",
+            "Avant ça, il faut un chemin jusqu'au losange : deux trous barrent la ligne du haut, et il n'y a que trois ronds.",
+            "Piège : un rond qui tombe dans le trou du bas, ou qui part trop tôt vers le losange, et il n'en reste plus assez."
+          ],
+          "hint": "Comble les deux trous de la ligne du haut avec deux ronds, puis amène le troisième sur cette ligne et lance-le vers la droite.",
+          "solution": "DRURRDDRULURLLLDRRDRULURRRRRDDD"
+        }
+      ]
     }
   ]
 }

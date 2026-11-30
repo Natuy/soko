@@ -66,10 +66,10 @@ function levelStrips(root, rows, onPick) {
   for (const st of strips) {
     const head = html('div', 'ch-strip-head', card);
     html('span', 'ch-strip-title', head, st.title);
-    if (st.target) html('span', 'ch-note', head, 'trait gris : objectif de 2 (3 pour une finale)');
+    if (st.target) html('span', 'ch-note', head, 'trait gris : objectif de 2 (3 pour une jonction)');
     if (st.target) {
       const lg = html('span', 'ch-legend', head);
-      for (const [cls, label] of [['ok', 'objectif atteint'], ['low', 'sous l\'objectif'], ['disc', 'sans objectif (découverte, bases, remix)']]) {
+      for (const [cls, label] of [['ok', 'objectif atteint'], ['low', 'sous l\'objectif'], ['disc', 'sans objectif (découverte, bases, bonus)']]) {
         const it = html('span', 'ch-key', lg); html('i', 'sw ' + cls, it); html('span', '', it, label);
       }
     }
@@ -249,7 +249,7 @@ function kpis(root, rows, scope) {
   const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
   tile(rows.length + ' / ' + scope, 'niveaux évalués');
   tile(withAl, 'avec alertes');
-  tile(low, 'sous l\'objectif de choix', 'moins de 2 choix forts (3 pour une finale), hors découverte');
+  tile(low, 'sous l\'objectif de choix', 'moins de 2 choix forts (3 pour une jonction), hors découverte');
   tile(noExp, 'sans exploration', 'aucun geste à essayer puis défaire le long de la solution');
   tile(med(rows.map(r => r.explore)), 'exploration médiane');
   tile(med(rows.map(r => r.losing)), 'coups perdants (médiane)', 'gestes qui rendent le niveau impossible, le long de la solution');

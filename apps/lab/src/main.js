@@ -1,7 +1,7 @@
 // Lab : jeu en version simple, mécaniques, principes et éditeur de niveaux.
 // Les règles, le solveur et les niveaux viennent de packages/core : rien de tout ça n'est défini ici.
 import { renderCharts } from './charts.js';
-import { sticky, parseLevel, add, translate, step, teleportPlan, actionDir, teleport, isWin, applyMove, AN, LEVELS } from '../../../packages/core/src/index.js';
+import { sticky, parseLevel, add, translate, step, teleportPlan, actionDir, teleport, isWin, applyMove, AN, LEVELS, GRAPH, checkLevel } from '../../../packages/core/src/index.js';
 
 // Textes pédagogiques, rangés par nom de niveau (ils sont stockés avec chaque niveau dans /levels).
 const TEXTS = Object.fromEntries(LEVELS.map(l => [l.name, { teach: l.teach, hint: l.hint }]));
@@ -327,15 +327,15 @@ function renderLevels() {
     wEl.appendChild(b);
   });
   const lEl = $('lots'); lEl.classList.toggle('closed', !navOpen);
-  lEl.innerHTML = '<div class="wname"><span>' + WORLDS[viewWorld].split(' · ')[1] + '</span><i>twist</i></div>';
+  lEl.innerHTML = '<div class="wname"><span>' + WORLDS[viewWorld].split(' · ')[1] + '</span><span><i>twist</i> <i class="bn">bonus</i></span></div>';
   $('navtog').textContent = navOpen ? 'Masquer la liste ▴' : 'Afficher les niveaux du monde ' + (viewWorld + 1) + ' ▾';
   let row = null, lot = null;
   LEVELS.forEach((L, i) => {
     if (L.world !== WORLDS[viewWorld]) return;
-    if (L.lot !== lot) { lot = L.lot; row = document.createElement('div'); row.className = 'lotrow'; row.innerHTML = '<span>' + lot + '</span><div class="chips"></div>'; lEl.appendChild(row); }
+    if (L.lot !== lot) { lot = L.lot; row = document.createElement('div'); row.className = 'lotrow'; const nd = GRAPH.nodes.get(L.node); row.innerHTML = '<span title="' + (nd.requires.length ? 'Après : ' + nd.requires.map(r => GRAPH.nodes.get(r).name).join(' + ') : 'Tronc commun') + '">' + lot + '</span><div class="chips"></div>'; lEl.appendChild(row); }
     const b = document.createElement('button'); b.textContent = i + 1;
-    b.className = (i === cur ? 'cur ' : '') + (isSolved(i) ? 'done ' : '') + (L.stage === 'Twist' ? 'tw' : '');
-    b.title = L.name + (L.stage ? ' (' + L.stage + ')' : ''); b.onclick = () => { if (window.innerWidth <= 640) navOpen = false; go(i); };
+    b.className = (i === cur ? 'cur ' : '') + (isSolved(i) ? 'done ' : '') + (L.stage === 'Twist' ? 'tw ' : '') + (L.bonus ? 'bonus' : '');
+    b.title = L.name + (L.stage || L.bonus ? ' (' + [L.stage, L.bonus && 'bonus'].filter(Boolean).join(', ') + ')' : ''); b.onclick = () => { if (window.innerWidth <= 640) navOpen = false; go(i); };
     row.lastChild.appendChild(b);
   });
   $('prev').disabled = cur === 0; $('next').disabled = cur === LEVELS.length - 1;
@@ -580,7 +580,7 @@ async function edEval() {
   drawStatic($('ed-board'), edMap, edT(), edMarks);
   box.innerHTML = '<h3>Évaluation</h3>' +
     '<div class="ed-kpis"><div><b>' + r.len + '</b><span>coups</span></div><div class="' + (ok ? 'good' : 'warn') + '"><b>' + r.strong + '</b><span>choix forts</span></div><div><b>' + r.weak + '</b><span>choix faibles</span></div><div title="gestes qu\'on peut défaire, sur ' + r.exploreMoments + ' moment' + (r.exploreMoments > 1 ? 's' : '') + ' de la solution"><b>' + r.explore + '</b><span>exploration</span></div><div title="gestes qui rendent le niveau impossible, le long de la solution"><b>' + r.losing + '</b><span>coups perdants</span></div><div><b>' + pct + ' %</b><span>états sans issue</span></div></div>' +
-    '<p class="ed-note">' + (r.strong >= 3 ? 'Assez de choix pour une finale (objectif ≥ 3).' : r.strong >= 2 ? 'Assez de choix pour un approfondissement ou un twist (objectif ≥ 2), pas encore pour une finale (≥ 3).' : 'Pas assez de vrais choix, sauf pour un niveau de découverte (objectif ≥ 2, ou ≥ 3 pour une finale).') + '</p>' +
+    '<p class="ed-note">' + (r.strong >= 3 ? 'Assez de choix pour un niveau de jonction (objectif ≥ 3).' : r.strong >= 2 ? 'Assez de choix pour un approfondissement ou un twist (objectif ≥ 2), pas encore pour une jonction (≥ 3).' : 'Pas assez de vrais choix, sauf pour un niveau de découverte (objectif ≥ 2, ou ≥ 3 pour une jonction).') + '</p>' +
     '<p><b>Moments de décision</b> le long de la solution (gestes encore gagnants / gestes irréversibles) :<br>' + (chips || '—') + '</p>' +
     '<p><b>Leurres</b> : ' + ((r.decoys || []).length ? r.decoys.map(u => u.name + ' (ligne ' + (u.r + 1) + ', colonne ' + (u.c + 1) + ')').join(', ') + '. Retirables, mais un bloc du même genre est indispensable : ce sont des alternatives crédibles au bon bloc, permises par les principes (cerclés en bleu).' : 'aucun.') + '</p>' +
     '<p><b>Blocs inutiles</b> : ' + (r.useless.length ? r.useless.map(u => u.name + ' (ligne ' + (u.r + 1) + ', colonne ' + (u.c + 1) + ')').join(', ') + '. Ils sont entourés en rouge sur le plan : sans eux, le niveau reste résoluble.' : 'aucun, chaque bloc est nécessaire.') + '</p>' +
@@ -761,17 +761,20 @@ let tblWorld = 0, tblW = null, tblQueue = [], tblCur = -1, tblSort = { key: 'n',
 const TBL_COLS = [ // clé de tri, titre, sens du premier clic (1 croissant, -1 décroissant)
   ['n', '#', 1], ['name', 'Niveau', 1], ['len', 'Coups', -1], ['strong', 'Forts', 1], ['weak', 'Faibles', 1], ['explore', 'Explo.', 1], ['losing', 'Perdants', -1], ['dead', 'Sans issue', -1], ['alerts', 'Alertes', -1],
 ];
-const tblStage = L => /finale/i.test(L.lot) ? 'Finale' : L.stage || 'Autre';
+// Temps affiché : celui du niveau, sinon « Bonus », « Jonction » (l'ancienne finale) ou « Autre »
+const tblStage = L => L.stage || (L.bonus ? 'Bonus' : L.kind === 'jonction' ? 'Jonction' : 'Autre');
 // Mesures et alertes d'un niveau, d'après son évaluation (r), si elle a été faite
 function tblInfo(L, i) {
-  const r = evalCache.get(mapKey(L.map)), info = { L, i, r, stage: tblStage(L), alerts: [] };
+  // prérequis du graphe : vérifiés sans attendre l'évaluation
+  const graph = checkLevel(L, GRAPH.nodes.get(L.node)).map(e => ({ red: true, kind: 'prérequis', txt: 'prérequis', title: e }));
+  const r = evalCache.get(mapKey(L.map)), info = { L, i, r, stage: tblStage(L), alerts: graph };
   if (!r) return { ...info, status: 'pending' };
-  if (r.errors || r.unsolvable || r.over) return { ...info, status: 'error', alerts: [{ red: true, kind: 'erreur', txt: r.errors ? r.errors.join(' ') : r.unsolvable ? 'impossible' : 'trop d\'états' }] };
-  // objectifs des Principes : ≥ 2 choix forts hors découverte, ≥ 3 pour une finale
-  const finale = info.stage === 'Finale', discovery = !finale && (!L.stage || L.stage === 'Découverte');
-  const few = !discovery && r.strong < (finale ? 3 : 2);
+  if (r.errors || r.unsolvable || r.over) return { ...info, status: 'error', alerts: [...graph, { red: true, kind: 'erreur', txt: r.errors ? r.errors.join(' ') : r.unsolvable ? 'impossible' : 'trop d\'états' }] };
+  // objectifs des Principes : ≥ 2 choix forts hors découverte, ≥ 3 pour un niveau de jonction
+  const junction = info.stage === 'Jonction', discovery = !junction && (!L.stage || L.stage === 'Découverte');
+  const few = !discovery && r.strong < (junction ? 3 : 2);
   info.discovery = discovery;
-  if (few) info.alerts.push({ red: true, kind: 'peu de choix', txt: 'peu de choix' + (finale ? ' pour une finale' : '') });
+  if (few) info.alerts.push({ red: true, kind: 'peu de choix', txt: 'peu de choix' + (junction ? ' pour une jonction' : '') });
   info.notes = (r.decoys || []).length ? [{ txt: 'leurre ×' + r.decoys.length, title: r.decoys.map(u => u.name + ' (l. ' + (u.r + 1) + ', c. ' + (u.c + 1) + ')').join(', ') + ' : alternative crédible à un bloc indispensable' }] : [];
   if (r.useless.length) info.alerts.push({ red: true, kind: 'bloc inutile', txt: 'bloc inutile ×' + r.useless.length, title: r.useless.map(u => u.name + ' (l. ' + (u.r + 1) + ', c. ' + (u.c + 1) + ')').join(', ') });
   // une alerte par mécanique (les quatre orientations du demi-carré n'en font qu'une)
