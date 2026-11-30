@@ -1,7 +1,7 @@
 // Lab : jeu en version simple, mécaniques, principes et éditeur de niveaux.
 // Les règles, le solveur et les niveaux viennent de packages/core : rien de tout ça n'est défini ici.
 import { renderCharts } from './charts.js';
-import { sticky, parseLevel, add, translate, step, teleportPlan, actionDir, teleport, isWin, applyMove, AN, LEVELS, GRAPH, checkLevel } from '../../../packages/core/src/index.js';
+import { sticky, parseLevel, add, translate, step, teleportPlan, actionDir, teleport, isWin, applyMove, AN, LEVELS, GRAPH, checkLevel, graphSvg, graphGaps, BRANCH_MIN, BRANCH_MAX, JUNCTION_MIN, WORLDS as WORLD_FILES } from '../../../packages/core/src/index.js';
 
 // Textes pédagogiques, rangés par nom de niveau (ils sont stockés avec chaque niveau dans /levels).
 const TEXTS = Object.fromEntries(LEVELS.map(l => [l.name, { teach: l.teach, hint: l.hint }]));
@@ -312,6 +312,41 @@ function renderMechs() {
     root.appendChild(c);
   }
 }
+// ---- Onglet Graphe : la carte des nœuds (dessin dans packages/core/src/graph-svg.js) ----
+// Premier niveau à jouer dans un nœud : le premier obligatoire pas encore réussi, sinon le premier.
+const nodeLevel = id => { const ls = LEVELS.map((l, i) => l.node === id ? i : -1).filter(i => i >= 0); return ls.find(i => !LEVELS[i].bonus && !isSolved(i)) ?? ls[0]; };
+// Survol d'un nœud : ses arêtes et ses voisins ressortent, le reste s'estompe
+function highlightGraph(svg) {
+  const set = id => {
+    svg.classList.toggle('dim', !!id);
+    const near = new Set([id]);
+    svg.querySelectorAll('.ge').forEach(e => { const on = !!id && (e.dataset.a === id || e.dataset.b === id); e.classList.toggle('hl', on); if (on) { near.add(e.dataset.a); near.add(e.dataset.b); } });
+    svg.querySelectorAll('.gn').forEach(g => g.classList.toggle('hl', !!id && near.has(g.dataset.node)));
+  };
+  svg.querySelectorAll('.gn').forEach(g => {
+    g.addEventListener('mouseenter', () => set(g.dataset.node)); g.addEventListener('focus', () => set(g.dataset.node));
+    g.addEventListener('mouseleave', () => set(null)); g.addEventListener('blur', () => set(null));
+  });
+}
+function renderGraph() {
+  const prog = $('g-prog').checked;
+  $('g-key-gap').hidden = prog; $('g-key-prog').hidden = !prog;
+  $('g-wrap').innerHTML = graphSvg(WORLD_FILES, prog ? { solved } : { gaps: true });
+  const svg = $('g-wrap').querySelector('svg');
+  highlightGraph(svg);
+  const open = id => { const i = nodeLevel(id); if (i !== undefined) { showTab('play'); go(i); scrollTo(0, 0); } };
+  svg.querySelectorAll('.gn').forEach(g => {
+    g.onclick = () => open(g.dataset.node);
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset.node); } };
+  });
+  // liste des nœuds à compléter
+  $('g-rule').textContent = `Une branche compte ${BRANCH_MIN} à ${BRANCH_MAX} niveaux obligatoires et commence par une découverte ; une jonction, au moins ${JUNCTION_MIN} niveaux.`;
+  const gaps = graphGaps(WORLD_FILES);
+  $('g-gaps').innerHTML = '<tr><th>Nœud</th><th>Genre</th><th>Monde</th><th>Niveaux</th><th>À ajouter</th><th>Problème</th></tr>' +
+    gaps.map(g => '<tr><td><b>' + g.name + '</b><small>' + (GRAPH.nodes.get(g.id).requires.map(r => GRAPH.nodes.get(r).name).join(' + ') || '') + '</small></td><td>' + g.kind + '</td><td>' + g.world.split(' · ')[0] + '</td><td>' + g.count + '</td><td>' + (g.missing || '—') + '</td><td>' + g.issues.join(' ; ') + '</td></tr>').join('') +
+    '<tr><td colspan="6" class="ed-note">' + gaps.length + ' nœuds à compléter, ' + gaps.reduce((a, g) => a + g.missing, 0) + ' niveaux à ajouter au minimum.</td></tr>';
+}
+$('g-prog').onchange = renderGraph;
 const WORLDS_LIST = () => [...new Set(LEVELS.map(l => l.world))];
 
 const WORLDS = [...new Set(LEVELS.map(l => l.world))];
@@ -371,7 +406,7 @@ $('wrap').addEventListener('pointerup', e => {
 // Redimensionnement : on redessine le plan de l'éditeur, et le plateau s'il n'a pas encore été joué
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!history.length && !rp) build(); if (!$('tab-edit').hidden) edRender(true); if (!$('tab-table').hidden) tblRender(); }, 200); });
 function showTab(name) {
-  for (const n of ['play', 'mech', 'princ', 'ideas', 'edit', 'table']) { $('tab-' + n).hidden = n !== name; $('tb-' + n).classList.toggle('on', n === name); }
+  for (const n of ['play', 'graph', 'mech', 'princ', 'ideas', 'edit', 'table']) { $('tab-' + n).hidden = n !== name; $('tb-' + n).classList.toggle('on', n === name); }
   if (name !== 'play' && rp) { rp.playing = false; rpUI(); }
   if (name === 'edit') { edRender(true); if (!testLevel) $('ed-load').value = cur; }
   if (name === 'table') tblRender();
@@ -379,6 +414,7 @@ function showTab(name) {
 }
 $('tb-ideas').onclick = () => showTab('ideas');
 $('tb-mech').onclick = () => showTab('mech');
+$('tb-graph').onclick = () => { showTab('graph'); renderGraph(); };
 $('tb-princ').onclick = () => showTab('princ');
 $('tb-edit').onclick = () => showTab('edit');
 $('tb-table').onclick = () => showTab('table');
@@ -868,6 +904,7 @@ cur = h ? Math.min(Math.max(+h[1] - 1, 0), LEVELS.length - 1) : 0;
 build();
 if (location.hash === '#idees') showTab('ideas');
 if (location.hash === '#mecaniques') showTab('mech');
+if (location.hash === '#graphe') { showTab('graph'); renderGraph(); }
 if (location.hash === '#principes') showTab('princ');
 if (location.hash === '#tableau') showTab('table');
 if (location.hash === '#editeur' || location.hash === '#editeur-test') showTab('edit');

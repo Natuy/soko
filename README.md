@@ -73,6 +73,8 @@ Chaque fichier `levels/monde-N.json` est une région de la carte : le nom du mon
 - `stage` (facultatif) : découverte, approfondissement ou twist. C'est une grille de relecture, pas un moule.
 - `bonus` (facultatif) : le niveau ne compte pas pour débloquer la suite.
 
+Le graphe se visualise dans l'onglet **Graphe** du lab (avec la liste des nœuds qui manquent de niveaux, calculée par `graphGaps`) et dans la **Carte** du jeu (avec la progression du joueur). Le dessin est commun : `graphSvg` dans `packages/core/src/graph-svg.js`, une chaîne SVG que chaque appli colore par son CSS.
+
 `solution` est une suite de coups : `U` `D` `L` `R` pour se déplacer, `*` pour le bouton d'action.
 
 Légende des plans : `#` mur · `.` sol · `O` trou · `E` sortie · `P` joueur · `S` carré · `R` rond · `X`/`Q` carré/rond posé sur la sortie · `B` cassant · `^ > v <` demi-carrés (la pointe indique le sens où il avance) · `/ \` déflecteurs · `+` interrupteur · `D` porte · `C`/`G` carré/rond collant · `M` miroir · `=` miroir de ligne · `!` miroir de colonne · `I` inamovible · `T` vitre · `Z` miroir à interrupteur · `%` interrupteur de miroir.
