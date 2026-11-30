@@ -46,36 +46,6 @@
       ]
     },
     {
-      "id": "rond-miroir-inter",
-      "kind": "jonction",
-      "name": "Rond × miroir à interrupteur",
-      "requires": ["rond", "miroir-inter"],
-      "mechanics": ["rond", "miroir-inter"],
-      "levels": [
-        {
-          "name": "Seul un bloc arrêté",
-          "stage": "Approfondissement",
-          "mechanics": ["carre", "miroir-inter", "rond"],
-          "map": [
-            "##########",
-            "#........#",
-            "#PR..%.S.#",
-            "##.#######",
-            "##Z#######",
-            "##########",
-            "##.....E##",
-            "##########"
-          ],
-          "teach": [
-            "Comme pour les portes, un rond qui passe sur le losange ne le déclenche pas : il doit s'y arrêter.",
-            "Il faut donc une butée juste après le losange, et être dans la colonne du miroir au moment où le rond s'arrête."
-          ],
-          "hint": "D'abord : pousser le carré vers la gauche. Ensuite : pousser le rond vers la droite, ce qui déclenche le miroir.",
-          "solution": "URRRRRRRDLULLLLLLDRRRRRR"
-        }
-      ]
-    },
-    {
       "id": "vitre-miroir-inter",
       "kind": "jonction",
       "name": "Vitre × miroir à interrupteur",
@@ -167,7 +137,7 @@
       "id": "porte-miroir-inter",
       "kind": "jonction",
       "name": "Porte × miroir à interrupteur",
-      "requires": ["porte", "miroir-inter"],
+      "requires": ["inamovible-porte", "miroir-inter"],
       "mechanics": ["porte", "miroir-inter"],
       "levels": [
         {
@@ -189,16 +159,7 @@
           ],
           "hint": "Pousse le carré sur l'interrupteur de la porte, puis marche sur le losange.",
           "solution": "UDDULLL"
-        }
-      ]
-    },
-    {
-      "id": "inamovible-miroir-inter",
-      "kind": "jonction",
-      "name": "Inamovible × miroir à interrupteur",
-      "requires": ["inamovible-porte", "miroir-inter"],
-      "mechanics": ["inamovible", "miroir-inter"],
-      "levels": [
+        },
         {
           "name": "Commande à distance",
           "stage": "Twist",
@@ -289,12 +250,33 @@
       ]
     },
     {
-      "id": "sous-verre",
+      "id": "rond-miroir-inter",
       "kind": "jonction",
-      "name": "Vitre brisée × miroir à interrupteur",
+      "name": "Rond × miroir à interrupteur",
       "requires": ["rond-vitre", "porte-miroir-inter"],
-      "mechanics": ["rond", "vitre", "miroir-inter", "porte"],
+      "mechanics": ["rond", "miroir-inter"],
       "levels": [
+        {
+          "name": "Seul un bloc arrêté",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-inter", "rond"],
+          "map": [
+            "##########",
+            "#........#",
+            "#PR..%.S.#",
+            "##.#######",
+            "##Z#######",
+            "##########",
+            "##.....E##",
+            "##########"
+          ],
+          "teach": [
+            "Comme pour les portes, un rond qui passe sur le losange ne le déclenche pas : il doit s'y arrêter.",
+            "Il faut donc une butée juste après le losange, et être dans la colonne du miroir au moment où le rond s'arrête."
+          ],
+          "hint": "D'abord : pousser le carré vers la gauche. Ensuite : pousser le rond vers la droite, ce qui déclenche le miroir.",
+          "solution": "URRRRRRRDLULLLLLLDRRRRRR"
+        },
         {
           "name": "Sous verre",
           "mechanics": ["miroir-inter", "porte", "rond", "trou", "vitre"],

@@ -413,6 +413,26 @@
           ],
           "hint": "Pousse le carré sur l'interrupteur.",
           "solution": "RRRRDLDD"
+        },
+        {
+          "name": "Cale",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "porte", "trou"],
+          "map": [
+            "###############",
+            "#P.O.##########",
+            "#.SS.##########",
+            "#....OO.+SD.OE#",
+            "#.....#########",
+            "###############"
+          ],
+          "teach": [
+            "Une porte ne se referme jamais sur un bloc : poussé dans l'encadrement, il la cale ouverte.",
+            "Debout sur l'interrupteur, tu ouvres la porte et tu peux y pousser le carré. Tant qu'il y est, la porte reste ouverte : il passe de l'autre côté boucher le trou.",
+            "Les deux autres carrés servent à franchir les deux trous du chemin. Le trou du haut ne sert à rien : n'y perds pas un carré."
+          ],
+          "hint": "Comble les deux trous du chemin, puis monte sur l'interrupteur et pousse le dernier carré dans la porte, puis au-delà.",
+          "solution": "RDLDRRRULDLLUURDLDRRRRRRRRRRRR"
         }
       ]
     },
@@ -442,15 +462,36 @@
           ],
           "hint": "D'abord : pousser le rond vers le haut. Ensuite : pousser le carré vers le haut.",
           "solution": "DDRRUDRRRRUDLLLLLLUURRDDRRDD"
+        },
+        {
+          "name": "Porte-butée",
+          "stage": "Twist",
+          "mechanics": ["porte", "rond", "trou"],
+          "map": [
+            "###########",
+            "#...RO.+D##",
+            "#PRR.O#####",
+            "#..RO...O.#",
+            "#########D#",
+            "#########E#",
+            "###########"
+          ],
+          "teach": [
+            "Une porte fermée est un mur : elle arrête le rond.",
+            "Placé juste devant elle, l'interrupteur reçoit le rond pile dessus, et toutes les portes s'ouvrent : même celle du bas, qui mène à la sortie.",
+            "Quatre ronds pour trois trous et un interrupteur : chaque rond doit trouver le bon chemin."
+          ],
+          "hint": "Il faut deux ronds dans la rangée du haut : le premier comble le trou, le second s'arrête sur l'interrupteur. Commence par le trou de gauche de la rangée du bas.",
+          "solution": "DRRLULURRDLDRRRRRRRDD"
         }
       ]
     },
     {
-      "id": "pendule-porte",
+      "id": "porte-pendule-deflecteur",
       "kind": "jonction",
-      "name": "Pendule × porte",
-      "requires": ["pendule", "porte"],
-      "mechanics": ["pendule", "porte"],
+      "name": "Porte × pendule et déflecteur",
+      "requires": ["pendule-deflecteur", "rond-porte"],
+      "mechanics": ["rond", "porte"],
       "levels": [
         {
           "name": "Sans bouger",
@@ -470,16 +511,7 @@
           ],
           "hint": "D'abord : pousser le rond vers la droite (c'est un autre bloc qui réagit). Ensuite : pousser le rond vers la droite.",
           "solution": "DDRRLUURDURRDDLLRRRRRRRR"
-        }
-      ]
-    },
-    {
-      "id": "deflecteur-porte",
-      "kind": "jonction",
-      "name": "Déflecteur × porte",
-      "requires": ["deflecteur", "porte"],
-      "mechanics": ["deflecteur", "porte"],
-      "levels": [
+        },
         {
           "name": "Ricochet",
           "mechanics": ["carre", "deflecteur", "porte", "rond", "trou"],
