@@ -9,7 +9,7 @@
 <body>
 <main>
   <h1>Puzzle à blocs : niveaux de découverte</h1>
-  <p class="sub">Atteins la sortie. Cinq mondes, chacun construit autour d'un élément. Dans chaque monde, chaque lot explore une mécanique en trois temps : découverte, approfondissement, twist.</p>
+  <p class="sub">Atteins la sortie. Après les bases, plusieurs branches s'ouvrent en parallèle, chacune autour d'une mécanique, et se rejoignent dans des jonctions qui combinent deux mécaniques.</p>
 
   <div class="tabs" role="tablist">
     <button id="tb-play" class="on" role="tab">Jouer</button>
@@ -30,26 +30,30 @@
     <div class="card">
       <h3>Structure</h3>
       <ul>
-        <li><b>Mondes.</b> Chaque monde est construit autour d'un élément. Il introduit ses mécaniques, puis se termine par une finale qui les combine. Un élément n'apparaît jamais avant son monde. Le premier monde peut introduire plus de mécaniques, puisqu'il pose les bases.</li>
-        <li><b>Lots.</b> Dans un monde, chaque lot tourne autour d'une seule idée, en trois temps : découverte, approfondissement, twist. Le nombre de niveaux par temps varie selon la richesse de l'idée, pour que le rythme ne soit pas prévisible.</li>
+        <li><b>Graphe de mécaniques.</b> Le tronc commun pose les bases (carré, trou, sortie), obligatoires pour tout le monde. Ensuite, plusieurs branches sont ouvertes en même temps. Une jonction combine deux nœuds terminés ; après une jonction, de nouvelles branches peuvent repartir.</li>
+        <li><b>Mondes.</b> Les mondes sont des régions thématiques de la carte, pas des étapes : on circule entre elles.</li>
+        <li><b>Branches.</b> Une branche travaille une mécanique seule, de la découverte à l'approfondissement. Elle fait entre 2 et 6 niveaux selon la richesse de la mécanique, sans quota. Son premier niveau est une découverte.</li>
+        <li><b>Jonctions.</b> On les conçoit en premier : partir des combinaisons qui surprennent, puis remonter vers ce que chaque branche doit enseigner. Ne relier que les paires qui changent la lecture d'un niveau, et jamais plus de deux nœuds à la fois.</li>
+        <li><b>Prérequis stricts.</b> Un niveau de branche ne suppose que ses prérequis et sa propre mécanique ; un niveau de jonction, exactement ses deux nœuds. Les tests et le Tableau signalent tout prérequis implicite.</li>
+        <li><b>Obligatoires et bonus.</b> Seuls les niveaux obligatoires d'un nœud débloquent la suite. Les plus durs sont en bonus.</li>
         <li><b>Mécaniques triviales.</b> Les mécaniques classiques des jeux de puzzle (pousser, combler un trou) n'ont pas besoin des trois temps.</li>
-        <li><b>Remix.</b> Le même plan qu'un niveau déjà joué, avec une seule pièce changée. L'ancienne solution ne doit plus marcher, et la nouvelle doit être vraiment différente.</li>
+        <li><b>Remix.</b> En bonus. Le même plan qu'un niveau déjà joué, avec une seule pièce changée. L'ancienne solution ne doit plus marcher, et la nouvelle doit être vraiment différente.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Les trois temps</h3>
+      <h3>Les trois temps (grille de relecture, pas un moule)</h3>
       <ul>
         <li><b>Découverte.</b> Un niveau simple, où la seule solution possible fait apparaître la règle. Le joueur la comprend seul, sans tutoriel. Pas d'alternative, pas de piège. C'est le seul type de niveau volontairement simple : il remplace une description textuelle de la règle. Tous les autres niveaux doivent demander de la réflexion.</li>
         <li><b>Approfondissement.</b> Les niveaux suivants explorent les conséquences de la règle et remettent en cause ce que le joueur croyait avoir compris.</li>
-        <li><b>Twist.</b> La mécanique est détournée, inversée ou combinée avec une idée d'un lot précédent, en restant cohérente avec les règles déjà connues.</li>
-        <li><b>Finale.</b> Elle combine les mécaniques du monde et demande plus de réflexion que les autres niveaux.</li>
+        <li><b>Twist.</b> La mécanique est détournée, inversée ou combinée avec une idée déjà connue, en restant cohérente avec les règles déjà connues.</li>
+        <li><b>Jonction.</b> Elle combine deux mécaniques et demande plus de réflexion que les autres niveaux : c'est là que se trouvent les twists les plus forts.</li>
       </ul>
     </div>
     <div class="card">
       <h3>Réflexion plutôt que piège</h3>
       <ul>
         <li><b>Plusieurs pistes plausibles.</b> En dehors des découvertes, le joueur doit envisager plusieurs possibilités et éliminer les mauvaises pour trouver la solution. Le but n'est pas de le piéger, mais de le faire réfléchir.</li>
-        <li><b>Objectif mesurable.</b> Pour un approfondissement ou un twist : au moins deux moments où le joueur a trois gestes possibles ou plus, dont une partie seulement mène à la solution. Pour une finale : davantage. Marcher ne compte pas : seuls les gestes qui déplacent un bloc sont des choix. Un geste qu'on peut ensuite défaire (revenir à la même disposition) ne compte pas non plus : c'est de l'exploration, pas un engagement. L'exploration a pourtant sa valeur : des gestes qu'on peut essayer puis défaire laissent le joueur observer la mécanique. Un niveau sans aucune exploration peut sembler mécanique ; l'éditeur et le Tableau la mesurent à part.</li>
+        <li><b>Objectif mesurable.</b> Pour un approfondissement ou un twist : au moins deux moments où le joueur a trois gestes possibles ou plus, dont une partie seulement mène à la solution. Pour un niveau de jonction : davantage. Marcher ne compte pas : seuls les gestes qui déplacent un bloc sont des choix. Un geste qu'on peut ensuite défaire (revenir à la même disposition) ne compte pas non plus : c'est de l'exploration, pas un engagement. L'exploration a pourtant sa valeur : des gestes qu'on peut essayer puis défaire laissent le joueur observer la mécanique. Un niveau sans aucune exploration peut sembler mécanique ; l'éditeur et le Tableau la mesurent à part.</li>
         <li><b>Des pièces utiles, pas de leurres.</b> Les options viennent des pièces qui servent : plusieurs blocs et plusieurs trous (lequel va où), l'ordre des actions, plusieurs positions possibles pour une butée ou un miroir, plusieurs directions de lancer, plusieurs cases d'où se téléporter. Un bloc qui ne sert pas doit au moins être une alternative crédible au bon bloc (même rôle possible, mauvais choix), jamais une pièce posée là pour piéger.</li>
         <li><b>Des erreurs liées à la mécanique.</b> Une mauvaise piste doit venir d'une mauvaise lecture de la règle, pas d'un moment d'inattention. Un bloc coincé dans un coin n'est pas une erreur intéressante en soi.</li>
         <li><b>L'unicité n'est pas une priorité.</b> Plusieurs solutions peuvent exister, tant que chacune demande de comprendre la mécanique.</li>
@@ -59,7 +63,7 @@
       <h3>Cohérence et validation</h3>
       <ul>
         <li><b>Règles stables.</b> Une règle ne change jamais selon le contexte. Toute nouvelle situation doit découler des règles déjà connues.</li>
-        <li><b>Mécanique indispensable.</b> Le niveau doit devenir impossible si on retire la mécanique du lot (par exemple, un rond remplacé par un carré, un mur transparent remplacé par un mur). Sinon, le niveau ne montre rien.</li>
+        <li><b>Mécanique indispensable.</b> Le niveau doit devenir impossible si on retire la mécanique de sa branche (par exemple, un rond remplacé par un carré, un mur transparent remplacé par un mur). Sinon, le niveau ne montre rien.</li>
         <li><b>Pas de raccourci.</b> Aucune solution ne doit contourner l'idée du niveau.</li>
         <li><b>Vérification.</b> Chaque niveau est vérifié par un solveur : résoluble, mécanique indispensable, pièces toutes utiles, nombre de moments de choix.</li>
         <li><b>Lisibilité.</b> Des niveaux petits, des éléments reconnaissables, une solution qui tient en quelques gestes significatifs.</li>
@@ -267,7 +271,7 @@
       <p class="ed-status" id="tbl-status"></p>
       <div class="ed-bar tbl-filters">
         <select id="tbl-filter" aria-label="Filtrer par alertes"><option value="all">Tous les niveaux</option><option value="alerts">Avec alertes</option><option value="clean">Sans alerte</option><option value="pending">Pas encore évalués</option></select>
-        <select id="tbl-stage" aria-label="Filtrer par temps"><option value="">Tous les temps</option><option>Découverte</option><option>Approfondissement</option><option>Twist</option><option>Finale</option><option>Autre</option></select>
+        <select id="tbl-stage" aria-label="Filtrer par temps"><option value="">Tous les temps</option><option>Découverte</option><option>Approfondissement</option><option>Twist</option><option>Jonction</option><option>Bonus</option><option>Autre</option></select>
         <span class="ed-note" id="tbl-count"></span>
       </div>
       <div class="charts" id="tbl-charts"></div>
@@ -275,7 +279,7 @@
       <details><summary class="ed-note">Comment lire ce tableau</summary>
         <p><b>Coups</b> : longueur de la solution la plus courte. <b>Forts</b> et <b>faibles</b> : moments de décision le long de cette solution (voir l'onglet Principes). <b>Explo.</b> : gestes qu'on peut défaire le long de la solution (pousser un bloc puis le ramener, par exemple). Ce ne sont pas des choix, mais ils laissent le joueur essayer et observer sans tout perdre : un niveau sans exploration peut sembler mécanique. Survole le chiffre pour le nombre de moments concernés. <b>Perdants</b> : gestes qui rendent le niveau impossible, additionnés le long de la solution. <b>Sans issue</b> : part des états explorés d'où l'on ne peut plus gagner.</p>
         <p>Alertes : <b>peu de choix</b> (moins de 2 choix forts hors découverte), <b>bloc inutile</b>, <b>mécanique non indispensable</b> (la remplacer laisse le niveau résoluble ; pour le bloc inamovible et les demi-carrés, qu'un carré peut toujours remplacer, la contrainte doit imposer un détour : avec un carré, la solution serait plus courte), <b>impasse superflue</b>. Une alerte n'est pas forcément une erreur : c'est un endroit à relire.</p>
-        <p>Clique sur le titre d'une colonne pour trier (un second clic inverse l'ordre) : par exemple « Forts » pour voir d'abord les niveaux avec le moins de vrais choix, ou « Alertes » pour ceux qui en ont le plus. Les filtres limitent l'affichage aux niveaux avec ou sans alerte, ou à un temps (découverte, approfondissement, twist, finale). Les niveaux pas encore évalués restent en bas.</p>
+        <p>Clique sur le titre d'une colonne pour trier (un second clic inverse l'ordre) : par exemple « Forts » pour voir d'abord les niveaux avec le moins de vrais choix, ou « Alertes » pour ceux qui en ont le plus. Les filtres limitent l'affichage aux niveaux avec ou sans alerte, ou à un temps (découverte, approfondissement, twist, jonction, bonus). Les niveaux pas encore évalués restent en bas.</p>
       </details>
     </div>
   </div>

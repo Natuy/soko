@@ -3,6 +3,7 @@
 // Usage : bun run levels:solve [-- --all]
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { solve, replay } from '../packages/core/src/index.js';
+import { formatWorld } from './format-world.mjs';
 
 const all = process.argv.includes('--all');
 const dir = new URL('../levels/', import.meta.url);
@@ -12,7 +13,7 @@ const snap = {};
 for (const file of readdirSync(dir).filter(f => /^monde-\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)))) {
   const url = new URL(file, dir), world = JSON.parse(readFileSync(url, 'utf8'));
   let changed = false;
-  for (const level of world.levels) {
+  for (const level of world.nodes.flatMap(n => n.levels)) {
     if (all || level.solution === undefined) {
       const r = solve(level.map, 3_000_000);
       if (r.sol === undefined) { console.error(`✗ ${level.name} : ${r.unsolvable ? 'impossible' : r.over ? 'trop d’états' : r.error}`); continue; }
@@ -23,7 +24,7 @@ for (const file of readdirSync(dir).filter(f => /^monde-\d+\.json$/.test(f)).sor
     if (rp.won) snap[level.name] = rp.key;
     else console.error(`✗ ${level.name} : la solution enregistrée ne gagne plus`);
   }
-  if (changed) writeFileSync(url, JSON.stringify(world, null, 2) + '\n');
+  if (changed) writeFileSync(url, formatWorld(world));
 }
 writeFileSync(snapFile, JSON.stringify(snap, null, 2) + '\n');
 console.log(`Snapshot mis à jour (${Object.keys(snap).length} niveaux).`);

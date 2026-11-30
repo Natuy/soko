@@ -1,269 +1,339 @@
 {
   "world": "Monde 4 · Miroir",
-  "levels": [
+  "nodes": [
     {
-      "lot": "Le miroir",
-      "stage": "Découverte",
-      "name": "Miroir",
-      "map": [
-        "#########",
-        "#P.M#..E#",
-        "#########"
-      ],
-      "teach": [
-        "Le bouton d'action (✦) téléporte le joueur de l'autre côté du miroir, à la même distance.",
-        "La téléportation traverse les murs. La case d'arrivée est montrée en transparence."
-      ],
-      "hint": "Appuie sur le bouton d'action.",
-      "solution": "*RR"
+      "id": "miroir",
+      "kind": "branche",
+      "name": "Le miroir",
+      "requires": ["tronc"],
+      "mechanics": ["miroir"],
+      "levels": [
+        {
+          "name": "Miroir",
+          "stage": "Découverte",
+          "mechanics": ["miroir"],
+          "map": [
+            "#########",
+            "#P.M#..E#",
+            "#########"
+          ],
+          "teach": [
+            "Le bouton d'action (✦) téléporte le joueur de l'autre côté du miroir, à la même distance.",
+            "La téléportation traverse les murs. La case d'arrivée est montrée en transparence."
+          ],
+          "hint": "Appuie sur le bouton d'action.",
+          "solution": "*RR"
+        },
+        {
+          "name": "Régler la distance",
+          "stage": "Approfondissement",
+          "mechanics": ["miroir"],
+          "map": [
+            "##############",
+            "##############",
+            "#PM....#.#E.##",
+            "#.....########",
+            "##############"
+          ],
+          "teach": [
+            "La case d'arrivée dépend de la distance au miroir : si elle tombe sur un mur ou un trou, la téléportation échoue.",
+            "Le miroir se pousse : le déplacer change le point d'arrivée."
+          ],
+          "hint": "D'abord : pousser le miroir vers la droite. Ensuite : te téléporter avec le bouton d'action.",
+          "solution": "RRRRLLL*"
+        },
+        {
+          "name": "Bagages",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir", "trou"],
+          "map": [
+            "###########",
+            "#OSP##..###",
+            "#.S.M#.O.##",
+            "#..S.O...##",
+            "######O####",
+            "######E####",
+            "###########"
+          ],
+          "teach": [
+            "Tout ce qui est entre le joueur et le miroir est téléporté avec lui, chacun à sa propre distance.",
+            "Il y a plusieurs carrés et plusieurs trous : choisis ce que tu emportes, et à quelle distance du miroir tu le places."
+          ],
+          "hint": "D'abord : pousser le carré vers la gauche. Ensuite : pousser le carré vers la droite.",
+          "solution": "LLDDRRRLUULDLDRRRRLLUL*DDD"
+        }
+      ]
     },
     {
-      "lot": "Le miroir",
-      "stage": "Approfondissement",
-      "name": "Régler la distance",
-      "map": [
-        "##############",
-        "##############",
-        "#PM....#.#E.##",
-        "#.....########",
-        "##############"
-      ],
-      "teach": [
-        "La case d'arrivée dépend de la distance au miroir : si elle tombe sur un mur ou un trou, la téléportation échoue.",
-        "Le miroir se pousse : le déplacer change le point d'arrivée."
-      ],
-      "hint": "D'abord : pousser le miroir vers la droite. Ensuite : te téléporter avec le bouton d'action.",
-      "solution": "RRRRLLL*"
+      "id": "deflecteur-miroir",
+      "kind": "jonction",
+      "name": "Déflecteur × miroir",
+      "requires": ["deflecteur", "miroir"],
+      "mechanics": ["deflecteur", "miroir"],
+      "levels": [
+        {
+          "name": "Rond voyageur",
+          "stage": "Approfondissement",
+          "mechanics": ["deflecteur", "miroir", "rond", "trou"],
+          "map": [
+            "############",
+            "######..####",
+            "#PR.M#...###",
+            "#...##..R.##",
+            "######\\.OOE#",
+            "############"
+          ],
+          "teach": [
+            "Un rond téléporté atterrit sans rouler. Une fois de l'autre côté, il roule à nouveau quand on le pousse.",
+            "Seul un rond peut passer le déflecteur pour aller combler le trou : un carré resterait bloqué."
+          ],
+          "hint": "D'abord : te téléporter avec le bouton d'action. Ensuite : pousser le rond vers le bas.",
+          "solution": "*ULDRRDLDRRR"
+        }
+      ]
     },
     {
-      "lot": "Le miroir",
-      "stage": "Approfondissement",
-      "name": "Bagages",
-      "map": [
-        "###########",
-        "#OSP##..###",
-        "#.S.M#.O.##",
-        "#..S.O...##",
-        "######O####",
-        "######E####",
-        "###########"
-      ],
-      "teach": [
-        "Tout ce qui est entre le joueur et le miroir est téléporté avec lui, chacun à sa propre distance.",
-        "Il y a plusieurs carrés et plusieurs trous : choisis ce que tu emportes, et à quelle distance du miroir tu le places."
-      ],
-      "hint": "D'abord : pousser le carré vers la gauche. Ensuite : pousser le carré vers la droite.",
-      "solution": "LLDDRRRLUULDLDRRRRLLUL*DDD"
+      "id": "collant-miroir",
+      "kind": "jonction",
+      "name": "Collant × miroir",
+      "requires": ["collant", "miroir"],
+      "mechanics": ["collant", "miroir"],
+      "levels": [
+        {
+          "name": "Séparer",
+          "stage": "Twist",
+          "mechanics": ["carre", "collant", "miroir", "trou"],
+          "map": [
+            "###############",
+            "#PS.O.#########",
+            "##C...OOME.O.##",
+            "###############"
+          ],
+          "teach": [
+            "Le carré et le carré collé sous lui avancent ensemble : le groupe passe au-dessus du trou, qu'un carré seul ne franchirait pas.",
+            "Le faisceau n'emporte que ce qui est dans sa rangée : il sépare le groupe, et le bloc du bas part seul boucher le trou de l'autre côté.",
+            "Au-dessus du trou, le carré du haut ne se pousse plus : pousse le groupe par le bas."
+          ],
+          "hint": "Pousse le groupe de trois cases vers la droite, puis traverse le miroir depuis la case juste derrière lui.",
+          "solution": "RDRR*LLL"
+        }
+      ]
     },
     {
-      "lot": "Le miroir",
-      "stage": "Approfondissement",
-      "name": "Rond voyageur",
-      "map": [
-        "############",
-        "######..####",
-        "#PR.M#...###",
-        "#...##..R.##",
-        "######\\.OOE#",
-        "############"
-      ],
-      "teach": [
-        "Un rond téléporté atterrit sans rouler. Une fois de l'autre côté, il roule à nouveau quand on le pousse.",
-        "Seul un rond peut passer le déflecteur pour aller combler le trou : un carré resterait bloqué."
-      ],
-      "hint": "D'abord : te téléporter avec le bouton d'action. Ensuite : pousser le rond vers le bas.",
-      "solution": "*ULDRRDLDRRR"
+      "id": "miroir-ligne",
+      "kind": "branche",
+      "name": "Miroirs de ligne et de colonne",
+      "requires": ["miroir"],
+      "mechanics": ["miroir-ligne"],
+      "levels": [
+        {
+          "name": "Ligne ou colonne",
+          "stage": "Découverte",
+          "mechanics": ["miroir-ligne"],
+          "map": [
+            "#########",
+            "#P......#",
+            "#.......#",
+            "##=###!##",
+            "#########",
+            "##E....##",
+            "#########"
+          ],
+          "teach": [
+            "Un miroir de ligne (barre horizontale) ne fonctionne que dans sa ligne. Un miroir de colonne (barre verticale) ne fonctionne que dans sa colonne.",
+            "Dans l'autre sens, le miroir n'est qu'un bloc ordinaire : la case d'arrivée ne s'affiche pas."
+          ],
+          "hint": "Place-toi au-dessus du miroir de colonne, à deux cases.",
+          "solution": "RRRRR*LLLL"
+        },
+        {
+          "name": "Miroir en bagage",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "miroir-ligne", "trou"],
+          "map": [
+            "############",
+            "######O...##",
+            "######..S.##",
+            "#P!.=#..S.##",
+            "############",
+            "######..E###",
+            "############"
+          ],
+          "teach": [
+            "Pour le faisceau d'un miroir de ligne, un miroir de colonne est un bloc comme un autre : il part avec toi.",
+            "De l'autre côté du mur, il sert à nouveau, dans sa colonne. Encore faut-il pouvoir se placer au-dessus de lui : les carrés gênent, et le trou doit être bouché."
+          ],
+          "hint": "Traverse le miroir de ligne avec le miroir de colonne, dégage les carrés en bouchant le trou du haut avec l'un d'eux, puis traverse le miroir de colonne depuis le trou bouché.",
+          "solution": "*RURULLL*RR"
+        },
+        {
+          "name": "Croisement",
+          "stage": "Twist",
+          "mechanics": ["miroir-ligne"],
+          "map": [
+            "##########",
+            "#######..#",
+            "#######..#",
+            "#P...=#..#",
+            "#.!.######",
+            "#..####E##",
+            "##########"
+          ],
+          "teach": [
+            "Deux miroirs utilisables à la fois s'annulent : au croisement, le miroir de colonne sous toi empêche le miroir de ligne de fonctionner.",
+            "Écarte-le, mais pas n'importe où : emporte-le dans le faisceau du miroir de ligne. De l'autre côté, c'est lui qui te fera passer le second mur."
+          ],
+          "hint": "Monte le miroir de colonne dans ta rangée, pousse-le d'une case vers la droite, puis traverse le miroir de ligne depuis la case derrière lui.",
+          "solution": "DDRULUR*UUL*"
+        },
+        {
+          "name": "Croisement (remix)",
+          "bonus": true,
+          "mechanics": ["miroir-ligne"],
+          "map": [
+            "##########",
+            "#######..#",
+            "#######..#",
+            "#P..=.#..#",
+            "#.!.######",
+            "#..####E##",
+            "##########"
+          ],
+          "teach": [
+            "Même plan que « Croisement », avec le miroir de ligne une case plus près : depuis la case de départ habituelle, tu atterrirais dans le mur.",
+            "Il faut d'abord régler la distance du miroir de ligne, et le faire avant que le miroir de colonne ne bouche la rangée."
+          ],
+          "hint": "Monte le miroir de colonne dans ta rangée, repousse le miroir de ligne d'une case, puis décale le miroir de colonne et traverse.",
+          "solution": "DDRURURLDLLUR*UUL*"
+        }
+      ]
     },
     {
-      "lot": "Le miroir",
-      "stage": "Approfondissement",
-      "name": "Inamovible",
-      "map": [
-        "##############",
-        "#.....########",
-        "#P.I.M.#.+.DE#",
-        "##############"
-      ],
-      "teach": [
-        "Le bloc inamovible (rivets) ne se pousse dans aucune direction : seule la téléportation peut le déplacer.",
-        "Il faut régler le miroir pour qu'il atterrisse pile sur l'interrupteur."
-      ],
-      "hint": "Passe par le haut pour pousser le miroir d'une case, puis reviens derrière le bloc.",
-      "solution": "URRRDRULLLD*RR"
+      "id": "inamovible",
+      "kind": "branche",
+      "name": "Le bloc inamovible",
+      "requires": ["miroir"],
+      "mechanics": ["inamovible"],
+      "levels": []
     },
     {
-      "lot": "Le miroir",
-      "stage": "Twist",
-      "name": "Séparer",
-      "map": [
-        "###############",
-        "#PS.O.#########",
-        "##C...OOME.O.##",
-        "###############"
-      ],
-      "teach": [
-        "Le carré et le carré collé sous lui avancent ensemble : le groupe passe au-dessus du trou, qu'un carré seul ne franchirait pas.",
-        "Le faisceau n'emporte que ce qui est dans sa rangée : il sépare le groupe, et le bloc du bas part seul boucher le trou de l'autre côté.",
-        "Au-dessus du trou, le carré du haut ne se pousse plus : pousse le groupe par le bas."
-      ],
-      "hint": "Pousse le groupe de trois cases vers la droite, puis traverse le miroir depuis la case juste derrière lui.",
-      "solution": "RDRR*LLL"
+      "id": "inamovible-porte",
+      "kind": "jonction",
+      "name": "Inamovible × porte",
+      "requires": ["inamovible", "porte"],
+      "mechanics": ["inamovible", "porte"],
+      "levels": [
+        {
+          "name": "Inamovible",
+          "stage": "Approfondissement",
+          "mechanics": ["inamovible", "miroir", "porte"],
+          "map": [
+            "##############",
+            "#.....########",
+            "#P.I.M.#.+.DE#",
+            "##############"
+          ],
+          "teach": [
+            "Le bloc inamovible (rivets) ne se pousse dans aucune direction : seule la téléportation peut le déplacer.",
+            "Il faut régler le miroir pour qu'il atterrisse pile sur l'interrupteur."
+          ],
+          "hint": "Passe par le haut pour pousser le miroir d'une case, puis reviens derrière le bloc.",
+          "solution": "URRRDRULLLD*RR"
+        },
+        {
+          "name": "Double reflet",
+          "mechanics": ["inamovible", "miroir", "porte", "trou"],
+          "map": [
+            "##########",
+            "######.DE#",
+            "######+.##",
+            "#####...##",
+            "####.#OM.#",
+            "####O#...#",
+            "#PI.MO..##",
+            "###.....##",
+            "##########"
+          ],
+          "teach": [
+            "Finale du monde 4 : deux miroirs, plusieurs téléportations, et le bloc inamovible à faire voyager.",
+            "Le bloc inamovible ne se pousse pas : il traverse le premier miroir avec toi, puis le second l'envoie boucher le trou de la colonne.",
+            "Le second miroir, lui, se pousse : une fois le trou bouché, il monte jusqu'à l'interrupteur, et sert une dernière fois de passage vers la porte."
+          ],
+          "hint": "Traverse le premier miroir avec le bloc inamovible, place le second miroir sous lui pour l'envoyer dans le trou, puis pousse ce miroir jusqu'à l'interrupteur.",
+          "solution": "*U*DRDLDDL*D*UUU*RR"
+        }
+      ]
     },
     {
-      "lot": "Miroirs de ligne et de colonne",
-      "stage": "Découverte",
-      "name": "Ligne ou colonne",
-      "map": [
-        "#########",
-        "#P......#",
-        "#.......#",
-        "##=###!##",
-        "#########",
-        "##E....##",
-        "#########"
-      ],
-      "teach": [
-        "Un miroir de ligne (barre horizontale) ne fonctionne que dans sa ligne. Un miroir de colonne (barre verticale) ne fonctionne que dans sa colonne.",
-        "Dans l'autre sens, le miroir n'est qu'un bloc ordinaire : la case d'arrivée ne s'affiche pas."
-      ],
-      "hint": "Place-toi au-dessus du miroir de colonne, à deux cases.",
-      "solution": "RRRRR*LLLL"
+      "id": "vitre",
+      "kind": "branche",
+      "name": "Murs transparents",
+      "requires": ["miroir"],
+      "mechanics": ["vitre"],
+      "levels": [
+        {
+          "name": "Vitre",
+          "stage": "Découverte",
+          "mechanics": ["miroir", "vitre"],
+          "map": [
+            "##########",
+            "#P.TM...E#",
+            "##########"
+          ],
+          "teach": [
+            "Un mur transparent arrête le joueur et les blocs, comme un mur.",
+            "Mais le miroir voit à travers : le faisceau le traverse."
+          ],
+          "hint": "Appuie sur le bouton d'action.",
+          "solution": "*R"
+        },
+        {
+          "name": "Trop de reflets",
+          "stage": "Twist",
+          "mechanics": ["miroir", "vitre"],
+          "map": [
+            "############",
+            "#M##########",
+            "#T##########",
+            "#P..M.##..E#",
+            "############"
+          ],
+          "teach": [
+            "La transparence a un revers : un miroir derrière une vitre compte aussi. Aligné avec deux miroirs, le joueur ne peut rien faire.",
+            "Il faut trouver une case alignée avec un seul miroir, quitte à déplacer celui qu'on peut pousser."
+          ],
+          "hint": "Pousse le miroir d'une case vers la droite, puis téléporte-toi depuis une case qui n'est pas sous le miroir enfermé.",
+          "solution": "RRRLL*RR"
+        }
+      ]
     },
     {
-      "lot": "Miroirs de ligne et de colonne",
-      "stage": "Approfondissement",
-      "name": "Miroir en bagage",
-      "map": [
-        "############",
-        "######O...##",
-        "######..S.##",
-        "#P!.=#..S.##",
-        "############",
-        "######..E###",
-        "############"
-      ],
-      "teach": [
-        "Pour le faisceau d'un miroir de ligne, un miroir de colonne est un bloc comme un autre : il part avec toi.",
-        "De l'autre côté du mur, il sert à nouveau, dans sa colonne. Encore faut-il pouvoir se placer au-dessus de lui : les carrés gênent, et le trou doit être bouché."
-      ],
-      "hint": "Traverse le miroir de ligne avec le miroir de colonne, dégage les carrés en bouchant le trou du haut avec l'un d'eux, puis traverse le miroir de colonne depuis le trou bouché.",
-      "solution": "*RURULLL*RR"
-    },
-    {
-      "lot": "Miroirs de ligne et de colonne",
-      "stage": "Twist",
-      "name": "Croisement",
-      "map": [
-        "##########",
-        "#######..#",
-        "#######..#",
-        "#P...=#..#",
-        "#.!.######",
-        "#..####E##",
-        "##########"
-      ],
-      "teach": [
-        "Deux miroirs utilisables à la fois s'annulent : au croisement, le miroir de colonne sous toi empêche le miroir de ligne de fonctionner.",
-        "Écarte-le, mais pas n'importe où : emporte-le dans le faisceau du miroir de ligne. De l'autre côté, c'est lui qui te fera passer le second mur."
-      ],
-      "hint": "Monte le miroir de colonne dans ta rangée, pousse-le d'une case vers la droite, puis traverse le miroir de ligne depuis la case derrière lui.",
-      "solution": "DDRULUR*UUL*"
-    },
-    {
-      "lot": "Murs transparents",
-      "stage": "Découverte",
-      "name": "Vitre",
-      "map": [
-        "##########",
-        "#P.TM...E#",
-        "##########"
-      ],
-      "teach": [
-        "Un mur transparent arrête le joueur et les blocs, comme un mur.",
-        "Mais le miroir voit à travers : le faisceau le traverse."
-      ],
-      "hint": "Appuie sur le bouton d'action.",
-      "solution": "*R"
-    },
-    {
-      "lot": "Murs transparents",
-      "stage": "Approfondissement",
-      "name": "Prisonnier",
-      "map": [
-        "#################",
-        "###O..TITM.+EDO.#",
-        "#.S.S.###########",
-        "#P....###########",
-        "#################"
-      ],
-      "teach": [
-        "Le bloc inamovible est enfermé entre deux vitres : impossible de l'approcher. Mais il est dans le faisceau : le miroir l'emporte à travers les vitres et le pose sur l'interrupteur de la porte.",
-        "Le faisceau emporte aussi tout ce qui est devant toi : un carré placé juste devant la vitre atterrit dans le trou de l'autre côté.",
-        "Encore faut-il pouvoir se placer dans la rangée : le trou de gauche doit d'abord être comblé."
-      ],
-      "hint": "Comble le trou de gauche avec un carré, monte l'autre juste devant la vitre, puis traverse le miroir depuis le trou comblé.",
-      "solution": "URDRUDRULU*LLL"
-    },
-    {
-      "lot": "Murs transparents",
-      "stage": "Twist",
-      "name": "Trop de reflets",
-      "map": [
-        "############",
-        "#M##########",
-        "#T##########",
-        "#P..M.##..E#",
-        "############"
-      ],
-      "teach": [
-        "La transparence a un revers : un miroir derrière une vitre compte aussi. Aligné avec deux miroirs, le joueur ne peut rien faire.",
-        "Il faut trouver une case alignée avec un seul miroir, quitte à déplacer celui qu'on peut pousser."
-      ],
-      "hint": "Pousse le miroir d'une case vers la droite, puis téléporte-toi depuis une case qui n'est pas sous le miroir enfermé.",
-      "solution": "RRRLL*RR"
-    },
-    {
-      "lot": "Remix",
-      "stage": "",
-      "name": "Croisement (remix)",
-      "map": [
-        "##########",
-        "#######..#",
-        "#######..#",
-        "#P..=.#..#",
-        "#.!.######",
-        "#..####E##",
-        "##########"
-      ],
-      "teach": [
-        "Même plan que « Croisement », avec le miroir de ligne une case plus près : depuis la case de départ habituelle, tu atterrirais dans le mur.",
-        "Il faut d'abord régler la distance du miroir de ligne, et le faire avant que le miroir de colonne ne bouche la rangée."
-      ],
-      "hint": "Monte le miroir de colonne dans ta rangée, repousse le miroir de ligne d'une case, puis décale le miroir de colonne et traverse.",
-      "solution": "DDRURURLDLLUR*UUL*"
-    },
-    {
-      "lot": "Finale du monde",
-      "stage": "",
-      "name": "Double reflet",
-      "map": [
-        "##########",
-        "######.DE#",
-        "######+.##",
-        "#####...##",
-        "####.#OM.#",
-        "####O#...#",
-        "#PI.MO..##",
-        "###.....##",
-        "##########"
-      ],
-      "teach": [
-        "Finale du monde 4 : deux miroirs, plusieurs téléportations, et le bloc inamovible à faire voyager.",
-        "Le bloc inamovible ne se pousse pas : il traverse le premier miroir avec toi, puis le second l'envoie boucher le trou de la colonne.",
-        "Le second miroir, lui, se pousse : une fois le trou bouché, il monte jusqu'à l'interrupteur, et sert une dernière fois de passage vers la porte."
-      ],
-      "hint": "Traverse le premier miroir avec le bloc inamovible, place le second miroir sous lui pour l'envoyer dans le trou, puis pousse ce miroir jusqu'à l'interrupteur.",
-      "solution": "*U*DRDLDDL*D*UUU*RR"
+      "id": "vitre-inamovible",
+      "kind": "jonction",
+      "name": "Vitre × inamovible",
+      "requires": ["inamovible-porte", "vitre"],
+      "mechanics": ["vitre", "inamovible"],
+      "levels": [
+        {
+          "name": "Prisonnier",
+          "stage": "Approfondissement",
+          "mechanics": ["carre", "inamovible", "miroir", "porte", "trou", "vitre"],
+          "map": [
+            "#################",
+            "###O..TITM.+EDO.#",
+            "#.S.S.###########",
+            "#P....###########",
+            "#################"
+          ],
+          "teach": [
+            "Le bloc inamovible est enfermé entre deux vitres : impossible de l'approcher. Mais il est dans le faisceau : le miroir l'emporte à travers les vitres et le pose sur l'interrupteur de la porte.",
+            "Le faisceau emporte aussi tout ce qui est devant toi : un carré placé juste devant la vitre atterrit dans le trou de l'autre côté.",
+            "Encore faut-il pouvoir se placer dans la rangée : le trou de gauche doit d'abord être comblé."
+          ],
+          "hint": "Comble le trou de gauche avec un carré, monte l'autre juste devant la vitre, puis traverse le miroir depuis le trou comblé.",
+          "solution": "URDRUDRULU*LLL"
+        }
+      ]
     }
   ]
 }

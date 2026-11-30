@@ -143,6 +143,8 @@
   .chips button { width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-weight: 600; font-size: .85rem; cursor: pointer; position: relative; }
   .chips button.cur { border-color: var(--ink); background: var(--ink); color: var(--bg); }
   .chips button.done:not(.cur) { border-color: var(--player); color: var(--player); }
+  .chips button.bonus { border-style: dashed; }
+  .wname i.bn::before { content: "┄ "; color: var(--muted); }
   .chips button.tw::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
   .head2 { display: flex; align-items: center; gap: 8px; }
   .head2 .ttl { flex: 1; min-width: 0; }
